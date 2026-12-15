@@ -1,0 +1,68 @@
+import { BufferGeometry, CylinderGeometry, ExtrudeGeometry, Mesh, Path, Shape, type Material } from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+/** Caja de bordes suaves, centrada en (x, y, z). */
+export function box(w: number, h: number, d: number, x = 0, y = 0, z = 0, radius = 0.03): BufferGeometry {
+  const r = Math.min(radius, w / 2.1, h / 2.1, d / 2.1);
+  return new RoundedBoxGeometry(w, h, d, 2, r).translate(x, y, z);
+}
+
+/** Cilindro acostado: su eje apunta al frente (z). */
+export function disc(radius: number, depth: number, x = 0, y = 0, z = 0, segments = 40): BufferGeometry {
+  return new CylinderGeometry(radius, radius, depth, segments).rotateX(Math.PI / 2).translate(x, y, z);
+}
+
+function roundedRect<T extends Path>(path: T, w: number, h: number, r: number): T {
+  const x = w / 2;
+  const y = h / 2;
+  path.moveTo(-x + r, -y);
+  path.lineTo(x - r, -y);
+  path.absarc(x - r, -y + r, r, -Math.PI / 2, 0, false);
+  path.lineTo(x, y - r);
+  path.absarc(x - r, y - r, r, 0, Math.PI / 2, false);
+  path.lineTo(-x + r, y);
+  path.absarc(-x + r, y - r, r, Math.PI / 2, Math.PI, false);
+  path.lineTo(-x, -y + r);
+  path.absarc(-x + r, -y + r, r, Math.PI, Math.PI * 1.5, false);
+  return path;
+}
+
+/** Marco rectangular hueco, centrado también en z. */
+export function frame(w: number, h: number, border: number, depth: number, radius: number): BufferGeometry {
+  const shape = roundedRect(new Shape(), w, h, radius);
+  shape.holes.push(roundedRect(new Path(), w - border * 2, h - border * 2, Math.max(0.04, radius - border)));
+  return extrude(shape, depth);
+}
+
+/** Placa cuadrada con un hueco circular, como el marco de un ventilador. */
+export function ventFrame(side: number, hole: number, depth: number): BufferGeometry {
+  const shape = roundedRect(new Shape(), side, side, 0.14);
+  shape.holes.push(new Path().absarc(0, 0, hole, 0, Math.PI * 2, true));
+  return extrude(shape, depth);
+}
+
+export function extrude(shape: Shape, depth: number, bevel = 0.025): BufferGeometry {
+  return new ExtrudeGeometry(shape, {
+    depth: depth - bevel * 2,
+    bevelEnabled: true,
+    bevelSize: bevel,
+    bevelThickness: bevel,
+    bevelOffset: -bevel,
+    bevelSegments: 2,
+    curveSegments: 16,
+  }).translate(0, 0, -depth / 2 + bevel);
+}
+
+/** Une varias geometrías en una sola malla, para dibujarlas en una sola pasada. */
+export function merged(material: Material, parts: BufferGeometry[]): Mesh {
+  const ready = parts.map((part) => {
+    const flat = part.index ? part.toNonIndexed() : part;
+    flat.deleteAttribute('uv');
+    flat.clearGroups();
+    return flat;
+  });
+  const geometry = mergeGeometries(ready);
+  for (const part of new Set([...parts, ...ready])) part.dispose();
+  return new Mesh(geometry, material);
+}

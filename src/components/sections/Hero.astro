@@ -1,17 +1,305 @@
 ---
+import { getImage, Image } from 'astro:assets';
+import closedImage from '../../assets/portada-armado.png';
+import openTallImage from '../../assets/portada-desarmado-celular.png';
+import openWideImage from '../../assets/portada-desarmado.png';
 import { site } from '../../data/site';
 import { quoteUrl } from '../../lib/links';
 import ChatIcon from '../ChatIcon.astro';
+
+/** Nombre de cada pieza y punto del que sale su línea, en las medidas del modelo. */
+const labels = [
+  { part: 'ram', text: 'Memoria', x: 0.2, y: 0.5, side: 'right' },
+  { part: 'cpu', text: 'Procesador', x: -0.35, y: 0, side: 'left' },
+  { part: 'board', text: 'Tarjeta madre', x: -1.6, y: -1.1, side: 'left' },
+  { part: 'disk', text: 'Disco', x: -0.65, y: 0, side: 'left' },
+  { part: 'power', text: 'Fuente', x: 0.75, y: -0.3, side: 'right' },
+  { part: 'fan', text: 'Ventilador', x: -0.5, y: -0.82, side: 'left' },
+];
+
+// Imágenes tomadas de la propia escena. La del equipo desarmado reemplaza al 3D cuando no se puede mostrar.
+const openWide = await getImage({ src: openWideImage, format: 'webp', quality: 85 });
+const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 85 });
 ---
 
-<section aria-labelledby="titulo-portada" class="shell py-20 lg:py-32">
-  <h1 id="titulo-portada" class="max-w-[16ch] text-[clamp(2.5rem,7vw,4.75rem)]">{site.headline}</h1>
-  <p class="text-muted mt-6 max-w-[46ch] text-xl">{site.intro}</p>
-  <div class="mt-9 flex flex-wrap gap-4">
-    <a href={quoteUrl} target="_blank" rel="noopener" class="btn btn-primary">
-      <ChatIcon />
-      Cotizar por WhatsApp
-    </a>
-    <a href="#servicios" class="btn btn-secondary">Ver servicios</a>
+{
+  /* Decide antes de pintar si habrá escena 3D, para que la página no salte al cargarla. */
+}
+<script is:inline>
+  if (
+    window.WebGLRenderingContext &&
+    matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 560px)').matches &&
+    !(navigator.connection && navigator.connection.saveData)
+  ) {
+    document.documentElement.classList.add('escena-3d');
+  }
+</script>
+
+<section aria-labelledby="titulo-portada" class="hero shell">
+  <div class="hero-text">
+    <h1 id="titulo-portada" class="max-w-[16ch] text-[clamp(2.25rem,7vw,3.75rem)] lg:text-[clamp(2.75rem,4.7vw,4.25rem)]">
+      {site.headline}
+    </h1>
+    <p class="text-muted mt-4 max-w-[42ch] text-lg leading-normal sm:text-xl lg:mt-6">{site.intro}</p>
+    <div class="mt-6 flex flex-wrap gap-x-4 gap-y-3 lg:mt-9">
+      <a href={quoteUrl} target="_blank" rel="noopener" class="btn btn-primary">
+        <ChatIcon />
+        Cotizar por WhatsApp
+      </a>
+      <a href="#servicios" class="btn btn-secondary">Ver servicios</a>
+    </div>
+  </div>
+
+  <div class="hero-track" id="portada-recorrido">
+    <div class="hero-stage">
+      <Image
+        src={closedImage}
+        alt="Computador rojo rodeado por un anillo en órbita, del que se desprenden cubos rojos"
+        widths={[400, 800, 1254]}
+        sizes="(min-width: 64rem) 45vw, 96vw"
+        loading="eager"
+        class="hero-closed"
+      />
+      <picture class="hero-open">
+        <source media="(min-width: 64rem)" srcset={openWide.src} width={openWideImage.width} height={openWideImage.height} />
+        <img
+          src={openTall.src}
+          width={openTallImage.width}
+          height={openTallImage.height}
+          loading="lazy"
+          decoding="async"
+          alt="Computador desarmado en el aire, con sus piezas a la vista: memoria, procesador, tarjeta madre, disco, fuente y ventilador"
+        />
+      </picture>
+      <canvas id="portada-lienzo" aria-hidden="true"></canvas>
+      <div aria-hidden="true">
+        {
+          labels.map((label) => (
+            <span class="hero-label" data-part={label.part} data-x={label.x} data-y={label.y} data-side={label.side}>
+              <span>{label.text}</span>
+            </span>
+          ))
+        }
+      </div>
+    </div>
   </div>
 </section>
+
+<style>
+  .hero {
+    --header: 4.5rem;
+    --stage: calc(100svh - var(--header));
+    overflow-x: clip;
+  }
+
+  .hero-text {
+    position: relative;
+    z-index: 1;
+    padding-block: 1.75rem 1rem;
+  }
+
+  .hero-stage {
+    position: relative;
+    margin-inline: calc(-1 * clamp(1.25rem, 4vw, 3rem));
+    /* Los toques y el scroll pasan de largo. */
+    pointer-events: none;
+  }
+
+  /* Sin escena 3D se ve el equipo desarmado; con ella, el armado cubre la espera. */
+  .hero-closed,
+  canvas {
+    display: none;
+  }
+
+  .hero-open img {
+    width: min(100% - 2.5rem, 26rem);
+    height: auto;
+    margin-inline: auto;
+    padding-block: 1rem 3rem;
+  }
+
+  :global(.escena-3d) .hero-open {
+    display: none;
+  }
+
+  :global(.escena-3d) canvas {
+    display: block;
+  }
+
+  :global(.escena-3d) .hero-closed {
+    display: block;
+    position: absolute;
+    top: 1rem;
+    left: 1%;
+    width: 98%;
+    height: auto;
+    transition: opacity 400ms;
+  }
+
+  .hero-stage[data-listo] .hero-closed {
+    opacity: 0;
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 400ms;
+  }
+
+  .hero-stage[data-listo] canvas {
+    opacity: 1;
+  }
+
+  :global(.escena-3d) .hero-track {
+    height: 300svh;
+  }
+
+  :global(.escena-3d) .hero-stage {
+    position: sticky;
+    top: var(--header);
+    height: var(--stage);
+  }
+
+  @media (min-width: 64rem) {
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      align-items: center;
+    }
+
+    :global(.escena-3d) .hero {
+      align-items: start;
+    }
+
+    :global(.escena-3d) .hero-text {
+      position: sticky;
+      top: var(--header);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: var(--stage);
+    }
+
+    :global(.escena-3d) .hero-track {
+      height: 340svh;
+    }
+
+    .hero-stage {
+      margin-left: 0;
+    }
+
+    .hero-open img {
+      width: min(100%, 38rem);
+      max-height: calc(100svh - var(--header));
+      object-fit: contain;
+      padding-block: 2rem;
+    }
+
+    :global(.escena-3d) .hero-closed {
+      top: 50%;
+      left: 5.4%;
+      width: 88.8%;
+      translate: 0 -58%;
+    }
+  }
+
+  .hero-label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .hero-label::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    width: var(--linea, 2.5rem);
+    height: 2px;
+    background: var(--color-ink);
+  }
+
+  .hero-label > span {
+    position: absolute;
+    top: 0;
+    translate: 0 -50%;
+    padding: 0.3rem 0.5rem;
+    border-radius: var(--radius-tool);
+    background: var(--color-ink);
+    color: #fff;
+  }
+
+  .hero-label[data-side='right']::before {
+    left: 0;
+  }
+
+  .hero-label[data-side='right'] > span {
+    left: var(--linea, 2.5rem);
+  }
+
+  .hero-label[data-side='left']::before {
+    right: 0;
+  }
+
+  .hero-label[data-side='left'] > span {
+    right: var(--linea, 2.5rem);
+  }
+
+  @media (max-width: 47.99rem) {
+    .hero-label {
+      --linea: 1rem;
+      font-size: 0.875rem;
+    }
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const track = document.querySelector<HTMLElement>('#portada-recorrido');
+  const canvas = document.querySelector<HTMLCanvasElement>('#portada-lienzo');
+  const stage = canvas?.parentElement;
+
+  if (root.classList.contains('escena-3d') && track && canvas && stage) {
+    let stop: (() => void) | undefined;
+
+    const useStatic = () => {
+      stop?.();
+      stop = undefined;
+      delete stage.dataset.listo;
+      root.classList.remove('escena-3d');
+    };
+
+    const load = async () => {
+      try {
+        const { startHero } = await import('../../three/hero');
+        if (!root.classList.contains('escena-3d')) return;
+        stop = startHero({
+          track,
+          canvas,
+          labels: [...stage.querySelectorAll<HTMLElement>('.hero-label')],
+          onReady: () => (stage.dataset.listo = ''),
+          onFail: useStatic,
+        });
+      } catch {
+        useStatic();
+      }
+    };
+
+    // Three.js se descarga cuando la página ya cargó y el navegador está libre.
+    const schedule = () =>
+      'requestIdleCallback' in window ? requestIdleCallback(load, { timeout: 2000 }) : setTimeout(load, 300);
+    if (document.readyState === 'complete') schedule();
+    else window.addEventListener('load', schedule, { once: true });
+
+    window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (event) => {
+      if (event.matches) useStatic();
+    });
+  }
+</script>

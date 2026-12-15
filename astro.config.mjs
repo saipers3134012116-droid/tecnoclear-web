@@ -10,5 +10,7 @@ export default defineConfig({
   integrations: [sitemap()],
   vite: {
     plugins: [tailwindcss()],
+    // Three.js pesa algo más de 500 kB, pero va en un archivo aparte que se carga al final.
+    build: { chunkSizeWarningLimit: 800 },
   },
 });
