@@ -1,0 +1,112 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/source-sans-3/wght.css';
+
+@theme {
+  --color-paper: #f4f5f6;
+  --color-surface: #ffffff;
+  --color-line: #d5d8dc;
+  --color-ink: #22262b;
+  --color-muted: #565d66;
+  --color-dark: #1b1e22;
+  /* Rojo del logo: botones y piezas clave. */
+  --color-brand: #e01020;
+  /* El mismo rojo, más oscuro: textos pequeños y estado activo (contraste AA). */
+  --color-brand-deep: #b80c19;
+
+  --font-sans: 'Source Sans 3 Variable', system-ui, sans-serif;
+  --font-display: 'Archivo Variable', 'Source Sans 3 Variable', system-ui, sans-serif;
+
+  --radius-tool: 3px;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* El encabezado fijo no tapa el título al saltar a una sección. */
+    scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    @apply bg-paper text-ink font-sans text-lg leading-relaxed antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-bold tracking-tight text-balance;
+    font-stretch: 112%;
+    line-height: 1.1;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-brand-deep);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility shell {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 3rem);
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: 3rem;
+  padding: 0.625rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-tool);
+  font-weight: 600;
+  line-height: 1.2;
+  transition:
+    background-color 150ms,
+    border-color 150ms;
+}
+
+@utility btn-primary {
+  background-color: var(--color-brand);
+  color: #fff;
+
+  &:hover {
+    background-color: var(--color-brand-deep);
+  }
+}
+
+@utility btn-secondary {
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+
+  &:hover {
+    background-color: var(--color-surface);
+  }
+}
+
+@utility text-link {
+  text-decoration: underline;
+  text-decoration-color: var(--color-line);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+
+  &:hover {
+    color: var(--color-brand-deep);
+    text-decoration-color: currentColor;
+  }
+}

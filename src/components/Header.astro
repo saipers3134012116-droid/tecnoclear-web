@@ -1,0 +1,134 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import { navigation, site } from '../data/site';
+import { quoteUrl } from '../lib/links';
+import ChatIcon from './ChatIcon.astro';
+---
+
+<header class="border-line bg-surface sticky top-0 z-40 border-b">
+  <div class="shell flex h-18 items-center justify-between gap-6">
+    <a href="/" class="shrink-0" aria-label={`${site.name}, ir al inicio`}>
+      <Image src={logo} alt="" height={60} densities={[1, 2, 3]} loading="eager" class="h-15 w-auto" />
+    </a>
+
+    <nav aria-label="Principal" class="hidden lg:block">
+      <ul class="flex items-center gap-7 text-base font-medium">
+        {
+          navigation.map((item) => (
+            <li>
+              <a href={`/#${item.id}`} data-nav={item.id} class="nav-link">
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <a href={quoteUrl} target="_blank" rel="noopener" class="btn btn-primary hidden text-base sm:inline-flex">
+        <ChatIcon />
+        Cotizar por WhatsApp
+      </a>
+
+      {/* <details> abre y cierra incluso sin JavaScript. */}
+      <details id="menu" class="group lg:hidden">
+        <summary
+          class="rounded-tool border-ink flex h-12 cursor-pointer list-none items-center gap-2.5 border px-4 text-base font-semibold [&::-webkit-details-marker]:hidden"
+        >
+          <span class="grid w-4 gap-1" aria-hidden="true">
+            <span class="h-0.5 bg-current"></span>
+            <span class="h-0.5 bg-current"></span>
+            <span class="h-0.5 bg-current group-open:bg-brand"></span>
+          </span>
+          Menú
+        </summary>
+        <nav
+          aria-label="Menú"
+          class="border-line bg-surface absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-y"
+        >
+          <ul class="shell divide-line divide-y py-2">
+            {
+              navigation.map((item) => (
+                <li>
+                  <a href={`/#${item.id}`} class="hover:text-brand-deep block py-3.5 font-medium">
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+            <li class="py-4 sm:hidden">
+              <a href={quoteUrl} target="_blank" rel="noopener" class="btn btn-primary w-full">
+                <ChatIcon />
+                Cotizar por WhatsApp
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+<style>
+  .nav-link {
+    display: block;
+    padding-block: 0.5rem;
+    border-bottom: 2px solid transparent;
+  }
+
+  .nav-link:hover {
+    border-color: var(--color-ink);
+  }
+
+  .nav-link[aria-current] {
+    color: var(--color-brand-deep);
+    border-color: var(--color-brand);
+  }
+</style>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('#menu');
+
+  if (menu) {
+    const summary = menu.querySelector('summary');
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && menu.open) {
+        menu.open = false;
+        summary?.focus();
+      }
+    });
+
+    document.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element) || !menu.open) return;
+      if (!menu.contains(target) || target.closest('a')) menu.open = false;
+    });
+
+    menu.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget;
+      if (next instanceof Node && !menu.contains(next)) menu.open = false;
+    });
+  }
+
+  // Marca en la navegación la sección que está en pantalla.
+  const links = new Map(
+    [...document.querySelectorAll<HTMLAnchorElement>('[data-nav]')].map((link) => [link.dataset.nav, link]),
+  );
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        const link = links.get(entry.target.id);
+        if (entry.isIntersecting) link?.setAttribute('aria-current', 'true');
+        else link?.removeAttribute('aria-current');
+      }
+    },
+    { rootMargin: '-40% 0px -59% 0px' },
+  );
+  for (const id of links.keys()) {
+    const section = id && document.getElementById(id);
+    if (section) observer.observe(section);
+  }
+</script>

@@ -1,0 +1,60 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import { people, site } from '../data/site';
+import { formatPhone, mapsUrl, telUrl } from '../lib/links';
+
+const { address, hours } = site;
+---
+
+{/* El espacio inferior en celular evita que el botón flotante tape el contenido. */}
+<footer class="border-line bg-surface border-t pb-24 text-base lg:pb-0">
+  <div class="shell grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1fr]">
+    <Image src={logo} alt={`Logo de ${site.name}`} width={190} densities={[1, 2]} class="h-auto w-47.5" />
+
+    <div>
+      <h2 class="mb-3 text-lg">Contacto</h2>
+      <ul class="space-y-3">
+        {
+          people.map((person) => (
+            <li>
+              <span class="text-muted block">{person.name}</span>
+              {person.phones.map((phone) => (
+                <a href={telUrl(phone)} class="text-link block w-fit py-0.5">
+                  {formatPhone(phone)}
+                </a>
+              ))}
+            </li>
+          ))
+        }
+        <li><a href={`mailto:${site.email}`} class="text-link">{site.email}</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="mb-3 text-lg">Horario</h2>
+      <p>{hours.days}<br />{hours.time}</p>
+      <p class="text-muted">{hours.closed}</p>
+    </div>
+
+    <div>
+      <h2 class="mb-3 text-lg">Dirección</h2>
+      <address class="not-italic">
+        {address.street}<br />
+        Barrio {address.neighborhood}<br />
+        {address.city}, {address.country}
+      </address>
+      <a href={mapsUrl} target="_blank" rel="noopener" class="text-link mt-2 inline-block">Ver en Google Maps</a>
+    </div>
+  </div>
+
+  <div class="border-line border-t">
+    <div class="shell text-muted flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-5">
+      <p>© {new Date().getFullYear()} {site.name}</p>
+      <ul class="flex flex-wrap gap-x-7 gap-y-2">
+        <li><a href={site.facebook} target="_blank" rel="noopener" class="text-link">Facebook</a></li>
+        <li><a href="/privacidad/" class="text-link">Aviso de privacidad</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>

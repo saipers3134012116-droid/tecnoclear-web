@@ -1,0 +1,37 @@
+---
+import { site } from '../data/site';
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title={`Aviso de privacidad | ${site.name}`}
+  description={`Qué pasa con tus datos cuando usas el sitio web de ${site.name}.`}
+>
+  <article class="shell py-16 lg:py-24">
+    <div class="max-w-[65ch] space-y-5">
+      <h1 class="mb-8 text-[clamp(2.25rem,5vw,3.5rem)]">Aviso de privacidad</h1>
+      <p>Este sitio no guarda tus datos personales ni los envía a ningún servidor propio.</p>
+
+      <h2 class="pt-5 text-2xl">El formulario de contacto</h2>
+      <p>
+        Al llenar el formulario, tu navegador arma un mensaje con tu nombre, tu teléfono, el servicio y lo que
+        escribiste, y abre WhatsApp con ese texto. Nada se envía hasta que tú lo confirmes en WhatsApp.
+      </p>
+      <p>
+        Desde ese momento, la conversación queda en WhatsApp y se rige también por las políticas de esa aplicación.
+      </p>
+
+      <h2 class="pt-5 text-2xl">Enlaces a otros sitios</h2>
+      <p>
+        Los botones de WhatsApp, Google Maps y Facebook te llevan a servicios externos, cada uno con su propia
+        política de privacidad.
+      </p>
+
+      <h2 class="pt-5 text-2xl">Preguntas</h2>
+      <p>
+        Si quieres saber qué datos tuyos tenemos, o pedir que los corrijamos o eliminemos, escríbenos a{' '}
+        <a href={`mailto:${site.email}`} class="text-link">{site.email}</a>.
+      </p>
+    </div>
+  </article>
+</Base>
