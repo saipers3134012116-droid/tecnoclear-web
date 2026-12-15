@@ -1,0 +1,28 @@
+---
+/**
+ * Entrada discreta de los bloques marcados con `data-aparece`.
+ * El contenido nunca se oculta de antemano: si esto no se ejecuta, la página se ve completa.
+ */
+---
+
+<script>
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  const observer = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting, boundingClientRect } of entries) {
+      if (!isIntersecting) continue;
+      observer.unobserve(target);
+      // Solo se anima lo que entra desde abajo, no lo que ya estaba a la vista.
+      if (reduced.matches || boundingClientRect.top < window.innerHeight * 0.5) continue;
+      target.animate(
+        [
+          { opacity: 0, transform: 'translateY(16px)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: 450, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' },
+      );
+    }
+  });
+
+  for (const element of document.querySelectorAll('[data-aparece]')) observer.observe(element);
+</script>

@@ -14,7 +14,7 @@ const { address, hours } = site;
       <ul class="mt-10">
         {
           people.map((person) => (
-            <li class="border-line border-t py-7">
+            <li data-aparece class="border-line border-t py-7">
               <h3 class="text-2xl">{person.name}</h3>
               <p class="mt-2 flex flex-wrap gap-x-5 gap-y-1">
                 {person.phones.map((phone) => (

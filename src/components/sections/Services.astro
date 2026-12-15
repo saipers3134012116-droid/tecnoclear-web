@@ -16,7 +16,7 @@ const messageFor = (service: string) =>
     <div class="mt-12 lg:mt-16">
       {
         serviceGroups.map((group) => (
-          <div class="border-ink grid border-t-2 pb-12 last:pb-0 lg:grid-cols-[17rem_1fr] lg:gap-12 lg:pb-16 lg:last:pb-0">
+          <div data-aparece class="border-ink grid border-t-2 pb-12 last:pb-0 lg:grid-cols-[17rem_1fr] lg:gap-12 lg:pb-16 lg:last:pb-0">
             <h3 class="py-5 text-2xl lg:sticky lg:top-22 lg:self-start">{group.name}</h3>
             <ul class="divide-line border-line divide-y border-t lg:border-t-0">
               {group.services.map((service) => (
