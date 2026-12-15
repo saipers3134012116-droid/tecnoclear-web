@@ -1,13 +1,17 @@
-import { NeutralToneMapping, PerspectiveCamera, PMREMGenerator, Scene, WebGLRenderer } from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { HemisphereLight, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 
 const MAX_PIXEL_RATIO = 2;
+
+/** Cede el turno al navegador, para que la página responda mientras se arma la escena. */
+export const nextTask = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 export interface Stage {
   scene: Scene;
   camera: PerspectiveCamera;
   /** Tamaño del lienzo en píxeles CSS. */
   size: { width: number; height: number };
+  /** Se llama cuando la escena ya está completa: prepara la tarjeta gráfica y empieza a dibujar. */
+  start: () => void;
   destroy: () => void;
 }
 
@@ -25,15 +29,13 @@ interface StageOptions {
  */
 export function createStage({ canvas, onFrame, onResize, onContextLost }: StageOptions): Stage {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
-  renderer.toneMapping = NeutralToneMapping;
+  // Revisar errores obliga a esperar la compilación y bloquea la página: solo en desarrollo.
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
 
   const scene = new Scene();
-  const pmrem = new PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  const environment = pmrem.fromScene(room, 0.04);
-  scene.environment = environment.texture;
-  room.dispose();
-  pmrem.dispose();
+  // Luz de relleno simple: un mapa de reflejos bloquearía la página mientras se calcula.
+  scene.add(new HemisphereLight('#ffffff', '#9aa2ab', 2.3));
+
 
   const camera = new PerspectiveCamera(26, 1, 1, 80);
   const size = { width: 1, height: 1 };
@@ -49,6 +51,8 @@ export function createStage({ canvas, onFrame, onResize, onContextLost }: StageO
     onResize?.(size.width, size.height);
   };
 
+  let prepared = false;
+  let destroyed = false;
   let inView = false;
   let running = false;
   let last = 0;
@@ -74,7 +78,7 @@ export function createStage({ canvas, onFrame, onResize, onContextLost }: StageO
   };
 
   const update = () => {
-    const shouldRun = inView && !document.hidden;
+    const shouldRun = prepared && !destroyed && inView && !document.hidden;
     if (shouldRun === running) return;
     running = shouldRun;
     last = performance.now();
@@ -106,13 +110,24 @@ export function createStage({ canvas, onFrame, onResize, onContextLost }: StageO
     scene,
     camera,
     size,
+    start() {
+      // Compila en segundo plano; mientras tanto la página muestra la imagen de espera.
+      const prepare = async () => {
+        await nextTask();
+        if (destroyed) return;
+        await renderer.compileAsync(scene, camera);
+        prepared = true;
+        update();
+      };
+      void prepare();
+    },
     destroy() {
+      destroyed = true;
       renderer.setAnimationLoop(null);
       resizeObserver.disconnect();
       viewObserver.disconnect();
       document.removeEventListener('visibilitychange', update);
       canvas.removeEventListener('webglcontextlost', handleLost);
-      environment.dispose();
       scene.traverse((object) => {
         const { geometry, material } = object as { geometry?: { dispose(): void }; material?: unknown };
         geometry?.dispose();

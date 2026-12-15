@@ -1,15 +1,19 @@
-import { BufferGeometry, CylinderGeometry, ExtrudeGeometry, Mesh, Path, Shape, type Material } from 'three';
+import { BoxGeometry, BufferGeometry, CylinderGeometry, ExtrudeGeometry, Mesh, Path, Shape, type Material } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-/** Caja de bordes suaves, centrada en (x, y, z). */
+/**
+ * Caja de bordes suaves, centrada en (x, y, z).
+ * Las piezas diminutas llevan bordes rectos: no se nota y se arman mucho más rápido.
+ */
 export function box(w: number, h: number, d: number, x = 0, y = 0, z = 0, radius = 0.03): BufferGeometry {
+  if (Math.min(w, h, d) < 0.1 && Math.max(w, h, d) < 2) return new BoxGeometry(w, h, d).translate(x, y, z);
   const r = Math.min(radius, w / 2.1, h / 2.1, d / 2.1);
   return new RoundedBoxGeometry(w, h, d, 2, r).translate(x, y, z);
 }
 
 /** Cilindro acostado: su eje apunta al frente (z). */
-export function disc(radius: number, depth: number, x = 0, y = 0, z = 0, segments = 40): BufferGeometry {
+export function disc(radius: number, depth: number, x = 0, y = 0, z = 0, segments = 32): BufferGeometry {
   return new CylinderGeometry(radius, radius, depth, segments).rotateX(Math.PI / 2).translate(x, y, z);
 }
 
@@ -50,7 +54,7 @@ export function extrude(shape: Shape, depth: number, bevel = 0.025): BufferGeome
     bevelThickness: bevel,
     bevelOffset: -bevel,
     bevelSegments: 2,
-    curveSegments: 16,
+    curveSegments: 10,
   }).translate(0, 0, -depth / 2 + bevel);
 }
 

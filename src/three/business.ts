@@ -2,7 +2,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { DirectionalLight, MathUtils } from 'three';
 import { createRackScene } from './rack';
-import { createStage } from './stage';
+import { createStage, nextTask } from './stage';
 
 const { clamp, lerp } = MathUtils;
 
@@ -17,16 +17,18 @@ interface BusinessElements {
   onFail: () => void;
 }
 
-export function startBusiness({ canvas, steps, onReady, onFail }: BusinessElements): () => void {
+export async function startBusiness({ canvas, steps, onReady, onFail }: BusinessElements): Promise<() => void> {
   gsap.registerPlugin(ScrollTrigger);
 
   const simple = window.matchMedia('(max-width: 767px)').matches;
+  await nextTask();
   const { root, servers, outlet, camera, networkCable, cameraCable } = createRackScene(simple);
 
   /** Avance de cada servicio: 0 = aún no llega, 1 = ya pasó. */
   const progress = { cabling: 0, network: 0, cameras: 0, servers: 0 };
   let ready = false;
 
+  await nextTask();
   const stage = createStage({
     canvas,
     onContextLost: onFail,
@@ -71,7 +73,8 @@ export function startBusiness({ canvas, steps, onReady, onFail }: BusinessElemen
   const rim = new DirectionalLight('#ffffff', 1.4);
   rim.position.set(-6, 3, -3);
   stage.scene.add(root, key, rim);
-  stage.scene.environmentIntensity = 0.7;
+  stage.start();
+  await nextTask();
 
   const stacked = !window.matchMedia('(min-width: 64rem)').matches;
   const keys = ['cabling', 'network', 'cameras', 'servers'] as const;

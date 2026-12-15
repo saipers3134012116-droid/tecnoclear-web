@@ -2,7 +2,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { DirectionalLight, Group, MathUtils, Vector3 } from 'three';
 import { createComputer, createCubes, createRing, createShadow, partNames, type PartName } from './computer';
-import { createStage } from './stage';
+import { createStage, nextTask } from './stage';
 
 const { lerp } = MathUtils;
 
@@ -26,11 +26,12 @@ function layoutFor(width: number, height: number) {
     : { closed: { w: 8.4, h: 7.6 }, open: { w: 11.4, h: 11 }, openX: -0.86, openY: -0.66, center: -0.1 };
 }
 
-export function startHero({ track, canvas, labels, onReady, onFail }: HeroElements): () => void {
+export async function startHero({ track, canvas, labels, onReady, onFail }: HeroElements): Promise<() => void> {
   gsap.registerPlugin(ScrollTrigger);
 
   const simple = window.matchMedia('(max-width: 767px)').matches;
-  const computer = createComputer(simple);
+  const computer = await createComputer(simple);
+  await nextTask();
   const ring = createRing();
   const { group: cubeGroup, cubes } = createCubes(simple);
   const shadow = createShadow();
@@ -48,6 +49,7 @@ export function startHero({ track, canvas, labels, onReady, onFail }: HeroElemen
   let layout = layoutFor(canvas.clientWidth, canvas.clientHeight);
   let ready = false;
 
+  await nextTask();
   const stage = createStage({
     canvas,
     onContextLost: onFail,
@@ -125,7 +127,8 @@ export function startHero({ track, canvas, labels, onReady, onFail }: HeroElemen
   const rim = new DirectionalLight('#ffffff', 0.8);
   rim.position.set(6, 2, -4);
   stage.scene.add(tilt, key, rim);
-  stage.scene.environmentIntensity = 0.6;
+  stage.start();
+  await nextTask();
 
   // Recorrido: se desarma, se queda abierto un momento y se vuelve a armar.
   const timeline = gsap.timeline({

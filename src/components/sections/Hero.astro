@@ -129,11 +129,15 @@ const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 8
   :global(.escena-3d) .hero-closed {
     display: block;
     position: absolute;
-    top: 1rem;
+    top: 0;
     left: 1%;
     width: 98%;
     height: auto;
     transition: opacity 400ms;
+  }
+
+  .hero-stage:not([data-listo]) .hero-label {
+    visibility: hidden;
   }
 
   .hero-stage[data-listo] .hero-closed {
@@ -269,24 +273,49 @@ const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 8
   if (root.classList.contains('escena-3d') && track && canvas && stage) {
     let stop: (() => void) | undefined;
 
-    const useStatic = () => {
+    // Vuelve a la imagen sin cambiar la altura de la página.
+    const showImage = () => {
       stop?.();
       stop = undefined;
       delete stage.dataset.listo;
+    };
+
+    const useStatic = () => {
+      showImage();
       root.classList.remove('escena-3d');
     };
+
+    /**
+     * En celular la escena se arma con el primer toque o scroll: hasta entonces basta la imagen,
+     * que es casi idéntica, y así no se gasta batería ni se frena la carga.
+     */
+    const firstInteraction = () =>
+      new Promise<void>((resolve) => {
+        if (window.scrollY > 0 || window.matchMedia('(min-width: 64rem)').matches) return resolve();
+        const controller = new AbortController();
+        const done = () => {
+          controller.abort();
+          resolve();
+        };
+        for (const type of ['scroll', 'pointerdown', 'touchstart', 'keydown']) {
+          window.addEventListener(type, done, { passive: true, signal: controller.signal });
+        }
+      });
 
     const load = async () => {
       try {
         const { startHero } = await import('../../three/hero');
+        await firstInteraction();
         if (!root.classList.contains('escena-3d')) return;
-        stop = startHero({
+        const started = await startHero({
           track,
           canvas,
           labels: [...stage.querySelectorAll<HTMLElement>('.hero-label')],
           onReady: () => (stage.dataset.listo = ''),
-          onFail: useStatic,
+          onFail: showImage,
         });
+        if (root.classList.contains('escena-3d')) stop = started;
+        else started();
       } catch {
         useStatic();
       }

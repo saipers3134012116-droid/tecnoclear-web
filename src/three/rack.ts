@@ -19,10 +19,10 @@ function createMaterials() {
   const standard = (color: string, roughness: number, metalness: number) =>
     new MeshStandardMaterial({ color, roughness, metalness });
   return {
-    red: standard('#cf0c1b', 0.42, 0.05),
-    frame: standard('#6c7680', 0.45, 0.5),
-    metal: standard('#b9c0c7', 0.35, 0.6),
-    dark: standard('#2a3037', 0.6, 0.25),
+    red: standard('#dd0f1f', 0.42, 0.05),
+    frame: standard('#626c76', 0.45, 0.15),
+    metal: standard('#b4bbc2', 0.35, 0.15),
+    dark: standard('#2a3037', 0.6, 0),
     light: standard('#e6e9ec', 0.5, 0.05),
   };
 }

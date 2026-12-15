@@ -173,12 +173,14 @@ import ChatIcon from '../ChatIcon.astro';
       try {
         const { startBusiness } = await import('../../three/business');
         if (!root.classList.contains('escena-3d')) return;
-        stop = startBusiness({
+        const started = await startBusiness({
           canvas,
           steps: [...document.querySelectorAll<HTMLElement>('#negocios .steps > li')],
           onReady: () => (scene.dataset.listo = ''),
           onFail: showImage,
         });
+        if (root.classList.contains('escena-3d')) stop = started;
+        else started();
       } catch {
         showImage();
       }

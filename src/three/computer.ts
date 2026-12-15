@@ -15,6 +15,7 @@ import {
   Vector3,
 } from 'three';
 import { box, disc, extrude, frame, merged, ventFrame } from './geometry';
+import { nextTask } from './stage';
 
 export const partNames = [
   'frame',
@@ -54,14 +55,14 @@ function createMaterials() {
   const standard = (color: string, roughness: number, metalness: number) =>
     new MeshStandardMaterial({ color, roughness, metalness });
   return {
-    red: standard('#cf0c1b', 0.42, 0.05),
-    graphite: standard('#343a42', 0.5, 0.35),
-    dark: standard('#1d2125', 0.6, 0.2),
-    board: standard('#262d34', 0.65, 0.15),
-    trace: standard('#6d7782', 0.5, 0.4),
-    steel: standard('#cfd4d9', 0.28, 0.9),
+    red: standard('#dd0f1f', 0.42, 0.05),
+    graphite: standard('#3a4149', 0.5, 0.1),
+    dark: standard('#1d2125', 0.6, 0),
+    board: standard('#262d34', 0.6, 0),
+    trace: standard('#76818c', 0.5, 0),
+    steel: standard('#c6ccd2', 0.3, 0.2),
     light: standard('#e9ebed', 0.55, 0.05),
-    gold: standard('#c8a45c', 0.35, 0.85),
+    gold: standard('#c8a45c', 0.35, 0.2),
   };
 }
 type Materials = ReturnType<typeof createMaterials>;
@@ -273,12 +274,19 @@ function buildStand(m: Materials) {
   ];
 }
 
-export function createComputer(simple: boolean): Computer {
+/** Arma el computador pieza por pieza, cediendo el turno al navegador entre una y otra. */
+export async function createComputer(simple: boolean): Promise<Computer> {
   const m = createMaterials();
   const blades = new Group();
   const root = new Group();
 
-  const part = (meshes: (Mesh | Group)[], home: [number, number, number], away: [number, number, number]): Part => {
+  const part = async (
+    build: () => (Mesh | Group)[],
+    home: [number, number, number],
+    away: [number, number, number],
+  ): Promise<Part> => {
+    await nextTask();
+    const meshes = build();
     const group = new Group().add(...meshes);
     group.position.set(...home);
     root.add(group);
@@ -289,16 +297,16 @@ export function createComputer(simple: boolean): Computer {
     root,
     blades,
     parts: {
-      frame: part(buildFrame(m), [0, 0, 0.42], [0, 0, 4.5]),
-      screen: part(buildScreen(m), [0, 0, 0.32], [0, 0, 3.35]),
-      ram: part(buildRam(m, simple), [1.4, 0.12, 0.05], [1.55, 0.12, 1.75]),
-      cpu: part(buildCpu(m), [0.1, 0.45, 0.02], [0.1, 0.45, 1.65]),
-      board: part(buildBoard(m, simple), [0, 0, -0.12], [0, 0, 0.35]),
-      disk: part(buildDisk(m), [-1.2, 0.1, -0.1], [-1.95, -0.35, -1.5]),
-      power: part(buildPower(m), [0.9, -0.6, -0.1], [1.25, -0.35, -1.25]),
-      fan: part(buildFan(m, blades), [0.2, 0.3, -0.12], [-0.35, -0.2, -2.95]),
-      back: part(buildBack(m, simple), [0, 0, 0], [0, 0, -4.5]),
-      stand: part(buildStand(m), [0, -1.35, -0.2], [0, -2.1, -4.7]),
+      frame: await part(() => buildFrame(m), [0, 0, 0.42], [0, 0, 4.5]),
+      screen: await part(() => buildScreen(m), [0, 0, 0.32], [0, 0, 3.35]),
+      ram: await part(() => buildRam(m, simple), [1.4, 0.12, 0.05], [1.55, 0.12, 1.75]),
+      cpu: await part(() => buildCpu(m), [0.1, 0.45, 0.02], [0.1, 0.45, 1.65]),
+      board: await part(() => buildBoard(m, simple), [0, 0, -0.12], [0, 0, 0.35]),
+      disk: await part(() => buildDisk(m), [-1.2, 0.1, -0.1], [-1.95, -0.35, -1.5]),
+      power: await part(() => buildPower(m), [0.9, -0.6, -0.1], [1.25, -0.35, -1.25]),
+      fan: await part(() => buildFan(m, blades), [0.2, 0.3, -0.12], [-0.35, -0.2, -2.95]),
+      back: await part(() => buildBack(m, simple), [0, 0, 0], [0, 0, -4.5]),
+      stand: await part(() => buildStand(m), [0, -1.35, -0.2], [0, -2.1, -4.7]),
     },
   };
 }
@@ -308,7 +316,7 @@ export function createRing() {
   const group = new Group();
   const band = new Mesh(
     new TorusGeometry(3.45, 0.1, 14, 120).scale(1, 1, 0.6),
-    new MeshStandardMaterial({ color: '#59616a', roughness: 0.32, metalness: 0.75 }),
+    new MeshStandardMaterial({ color: '#4b545d', roughness: 0.28, metalness: 0.2 }),
   );
   const ball = new Mesh(
     new SphereGeometry(0.25, 28, 20),
@@ -339,7 +347,7 @@ export function createCubes(simple: boolean): { group: Group; cubes: Cube[] } {
     [3.65, 2.5, 0.3, 0.24],
     [2.1, 2.65, -0.4, 0.22],
   ];
-  const red = new MeshStandardMaterial({ color: '#cf0c1b', roughness: 0.42, metalness: 0.05 });
+  const red = new MeshStandardMaterial({ color: '#dd0f1f', roughness: 0.42, metalness: 0.05 });
   const dark = new MeshStandardMaterial({ color: '#7d0a13', roughness: 0.4, metalness: 0.15 });
   const group = new Group();
   const cubes = (simple ? layout.slice(0, 7) : layout).map(([x, y, z, size], i): Cube => {
