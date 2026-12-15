@@ -1,0 +1,57 @@
+---
+import { site, storeCategories, storeFeature } from '../../data/site';
+import { whatsappUrl } from '../../lib/links';
+import ChatIcon from '../ChatIcon.astro';
+
+const messageFor = (category: string) =>
+  `Hola, ${site.name}. Quiero consultar disponibilidad en: ${category}.`;
+---
+
+<section id="tienda" aria-labelledby="titulo-tienda" class="border-line border-t py-16 lg:py-24">
+  <div class="shell">
+    <h2 id="titulo-tienda" class="section-title">Tienda</h2>
+    <p class="text-muted mt-4 max-w-[52ch] text-xl">
+      Pregúntanos qué hay disponible. Si no ves lo que buscas, también escríbenos.
+    </p>
+
+    <div class="mt-12 grid gap-x-14 gap-y-12 lg:grid-cols-[1fr_1.35fr]">
+      <div class="border-ink bg-surface rounded-tool flex flex-col items-start border p-6 sm:p-9">
+        <h3 class="text-[clamp(1.75rem,3.2vw,2.5rem)]">{storeFeature.title}</h3>
+        <p class="text-muted mt-4 mb-8">{storeFeature.description}</p>
+        <a
+          href={whatsappUrl(storeFeature.message)}
+          target="_blank"
+          rel="noopener"
+          class="btn btn-primary mt-auto"
+        >
+          <ChatIcon />
+          {storeFeature.action}
+        </a>
+      </div>
+
+      <ul class="grid gap-x-10 gap-y-9 sm:grid-cols-2">
+        {
+          storeCategories.map((category) => (
+            <li class="border-line flex flex-col items-start border-t pt-5">
+              <h3 class="text-xl">{category.name}</h3>
+              <ul class="text-muted mt-3 mb-4 text-base">
+                {category.items.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+              <a
+                href={whatsappUrl(messageFor(category.name))}
+                target="_blank"
+                rel="noopener"
+                class="btn btn-secondary mt-auto text-base"
+                aria-label={`Consultar disponibilidad de ${category.name}`}
+              >
+                Consultar disponibilidad
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>

@@ -3,7 +3,9 @@ import { quoteUrl } from '../lib/links';
 import ChatIcon from './ChatIcon.astro';
 ---
 
+<aside aria-label="Contacto rápido">
 <a
+  id="whatsapp-flotante"
   href={quoteUrl}
   target="_blank"
   rel="noopener"
@@ -12,3 +14,22 @@ import ChatIcon from './ChatIcon.astro';
   <ChatIcon size={22} />
   WhatsApp
 </a>
+</aside>
+
+<style>
+  [data-oculto] {
+    visibility: hidden;
+  }
+</style>
+
+<script>
+  // Se oculta sobre el formulario para no tapar los campos ni el botón de continuar.
+  const button = document.querySelector('#whatsapp-flotante');
+  const form = document.querySelector('#cotizar');
+
+  if (button && form) {
+    new IntersectionObserver(([entry]) => {
+      button.toggleAttribute('data-oculto', entry?.isIntersecting ?? false);
+    }).observe(form);
+  }
+</script>

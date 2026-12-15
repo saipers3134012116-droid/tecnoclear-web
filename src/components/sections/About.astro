@@ -1,0 +1,21 @@
+---
+import { about } from '../../data/site';
+---
+
+<section id="quienes-somos" aria-labelledby="titulo-quienes-somos" class="bg-surface py-16 lg:py-24">
+  <div class="shell">
+    <h2 id="titulo-quienes-somos" class="section-title">Quiénes somos</h2>
+    <p class="mt-6 max-w-[34ch] text-[clamp(1.5rem,3vw,2.125rem)] leading-snug text-pretty">{about.summary}</p>
+
+    <div class="mt-12 grid gap-x-16 gap-y-9 md:grid-cols-2 lg:mt-16">
+      <div>
+        <h3 class="text-xl">Misión</h3>
+        <p class="text-muted mt-3 max-w-[50ch]">{about.mission}</p>
+      </div>
+      <div>
+        <h3 class="text-xl">Visión</h3>
+        <p class="text-muted mt-3 max-w-[50ch]">{about.vision}</p>
+      </div>
+    </div>
+  </div>
+</section>

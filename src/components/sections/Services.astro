@@ -1,0 +1,52 @@
+---
+import { serviceGroups, site } from '../../data/site';
+import { whatsappUrl } from '../../lib/links';
+
+const messageFor = (service: string) =>
+  `Hola, ${site.name}. Quiero cotizar este servicio: ${service}.`;
+---
+
+<section id="servicios" aria-labelledby="titulo-servicios" class="border-line bg-surface border-t py-16 lg:py-24">
+  <div class="shell">
+    <h2 id="titulo-servicios" class="section-title">Servicios</h2>
+    <p class="text-muted mt-4 max-w-[52ch] text-xl">
+      Elige el que necesitas y escríbenos por WhatsApp. El mensaje ya lleva el nombre del servicio.
+    </p>
+
+    <div class="mt-12 lg:mt-16">
+      {
+        serviceGroups.map((group) => (
+          <div class="border-ink grid border-t-2 pb-12 last:pb-0 lg:grid-cols-[17rem_1fr] lg:gap-12 lg:pb-16 lg:last:pb-0">
+            <h3 class="py-5 text-2xl lg:sticky lg:top-22 lg:self-start">{group.name}</h3>
+            <ul class="divide-line border-line divide-y border-t lg:border-t-0">
+              {group.services.map((service) => (
+                <li class="group relative grid gap-x-8 gap-y-1.5 py-5 md:grid-cols-[1fr_1.25fr_auto]">
+                  <h4 class="text-lg leading-snug font-semibold">
+                    <a
+                      href={whatsappUrl(messageFor(service.name))}
+                      target="_blank"
+                      rel="noopener"
+                      class="group-hover:text-brand-deep after:absolute after:inset-0"
+                    >
+                      {service.name}
+                    </a>
+                  </h4>
+                  <p class="text-muted text-base">{service.description}</p>
+                  <span
+                    aria-hidden="true"
+                    class="text-brand-deep flex items-center gap-1.5 self-start text-base font-semibold md:pt-0.5"
+                  >
+                    Cotizar
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" class="transition-transform group-hover:translate-x-1">
+                      <path d="M2 8h11M9 4l4 4-4 4" />
+                    </svg>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

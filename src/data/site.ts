@@ -173,14 +173,46 @@ export const serviceGroups: ServiceGroup[] = [
   },
 ];
 
+/** Bloque destacado de la tienda. */
+export const storeFeature = {
+  title: 'Cambia de computador y entrega el usado',
+  description:
+    'Compramos y vendemos computadores. Si ya tienes uno, lo recibimos como parte de pago del siguiente.',
+  action: 'Consultar equipos disponibles',
+  message: `Hola, ${site.name}. Quiero saber qué computadores tienen disponibles.`,
+};
+
 export const storeCategories: StoreCategory[] = [
-  { name: 'Computadores', items: ['Compra y venta', 'Recibimos tu equipo usado como parte de pago'] },
   { name: 'Accesorios para computador', items: ['Teclados', 'Mouse', 'Cargadores', 'Adaptadores'] },
   { name: 'Accesorios para celular', items: ['Cargadores', 'Audífonos', 'Adaptadores'] },
   { name: 'Redes', items: ['Cable UTP'] },
   { name: 'Almacenamiento', items: ['Medios para respaldar tu información'] },
 ];
 
+export const business = {
+  title: 'Redes, cámaras y servidores para tu negocio',
+  intro: 'Instalamos y mantenemos la parte técnica de tu local u oficina.',
+  action: 'Agendar una visita',
+  message: `Hola, ${site.name}. Quiero agendar una visita para mi negocio.`,
+  services: [
+    {
+      name: 'Cableado estructurado',
+      description: 'Puntos de red, canaletas y cables organizados, también si el cableado ya existe.',
+    },
+    {
+      name: 'Redes',
+      description: 'Diseñamos la red según tu espacio y la instalamos.',
+    },
+    {
+      name: 'Cámaras de seguridad',
+      description: 'Las instalamos en interiores, para que veas lo que pasa dentro de tu negocio.',
+    },
+    {
+      name: 'Servidores',
+      description: 'Hacemos mantenimiento preventivo y revisamos su estado.',
+    },
+  ] satisfies Service[],
+};
 export const about = {
   summary: 'TecnoClear da soporte presencial y remoto a los equipos de personas y empresas.',
   mission:

@@ -1,0 +1,182 @@
+---
+import { serviceGroups, site } from '../data/site';
+import { mainContact, whatsappUrl } from '../lib/links';
+
+const whatsappBase = whatsappUrl('').split('?')[0];
+---
+
+{
+  /*
+    Sin JavaScript, el formulario abre WhatsApp con lo escrito en "Mensaje": es el único campo con `name`
+    y se llama "text", el parámetro que espera wa.me.
+  */
+}
+<form
+  id="cotizar"
+  action={whatsappBase}
+  method="get"
+  target="_blank"
+  data-business={site.name}
+  aria-labelledby="titulo-formulario"
+  class="border-line bg-surface rounded-tool self-start border p-6 sm:p-9"
+>
+  <h3 id="titulo-formulario" class="text-2xl">Cuéntanos qué necesitas</h3>
+  <p class="text-muted mt-2 text-base">Todos los campos son obligatorios.</p>
+
+  <div class="mt-7 space-y-5">
+    <div>
+      <label for="nombre" class="field-label">Nombre</label>
+      <input id="nombre" type="text" autocomplete="name" required maxlength="80" class="field" aria-describedby="nombre-error" />
+      <p id="nombre-error" class="field-error" hidden></p>
+    </div>
+
+    <div>
+      <label for="telefono" class="field-label">Teléfono</label>
+      <input id="telefono" type="tel" autocomplete="tel" required maxlength="20" class="field" aria-describedby="telefono-error" />
+      <p id="telefono-error" class="field-error" hidden></p>
+    </div>
+
+    <div>
+      <label for="servicio" class="field-label">Servicio</label>
+      <select id="servicio" required class="field" aria-describedby="servicio-error">
+        <option value="">Elige una opción</option>
+        {
+          serviceGroups.map((group) => (
+            <optgroup label={group.name}>
+              {group.services.map((service) => (
+                <option>{service.name}</option>
+              ))}
+            </optgroup>
+          ))
+        }
+        <option>No estoy seguro, necesito orientación</option>
+      </select>
+      <p id="servicio-error" class="field-error" hidden></p>
+    </div>
+
+    <div>
+      <label for="mensaje" class="field-label">Mensaje</label>
+      <textarea id="mensaje" name="text" rows="4" required maxlength="800" class="field" aria-describedby="mensaje-error"></textarea>
+      <p id="mensaje-error" class="field-error" hidden></p>
+    </div>
+  </div>
+
+  <button type="submit" class="btn btn-primary mt-7 w-full">Continuar en WhatsApp</button>
+  <p class="text-muted mt-4 text-base">
+    No guardamos tus datos: al continuar, se abre WhatsApp con el mensaje escrito para {mainContact.name.split(' ')[0]} y
+    tú decides si lo envías. <a href="/privacidad/" class="text-link">Aviso de privacidad</a>
+  </p>
+
+  <p id="formulario-estado" role="status" class="mt-4 text-base font-semibold empty:hidden"></p>
+</form>
+
+<style>
+  .field-label {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-weight: 600;
+  }
+
+  .field {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.625rem 0.875rem;
+    /* Gris con contraste 3:1, exigido para los bordes de los campos. */
+    border: 1px solid #7a828c;
+    border-radius: var(--radius-tool);
+    background-color: var(--color-surface);
+  }
+
+  .field[aria-invalid='true'] {
+    border-color: var(--color-brand-deep);
+    box-shadow: inset 0 0 0 1px var(--color-brand-deep);
+  }
+
+  .field-error {
+    margin-top: 0.375rem;
+    color: var(--color-brand-deep);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+</style>
+
+<script>
+  type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
+  const form = document.querySelector<HTMLFormElement>('#cotizar');
+  const status = document.querySelector<HTMLElement>('#formulario-estado');
+
+  /** Quita espacios, guiones y el +57 para dejar solo el número nacional. */
+  function nationalNumber(value: string): string {
+    const digits = value.replace(/\D/g, '');
+    return digits.length === 12 && digits.startsWith('57') ? digits.slice(2) : digits;
+  }
+
+  const rules: Record<string, (value: string) => string> = {
+    nombre: (value) => (value ? '' : 'Escribe tu nombre.'),
+    telefono: (value) => {
+      if (!value) return 'Escribe tu teléfono.';
+      return /^[36]\d{9}$/.test(nationalNumber(value))
+        ? ''
+        : 'Revisa el teléfono: debe tener 10 dígitos, por ejemplo 300 000 0000.';
+    },
+    servicio: (value) => (value ? '' : 'Elige un servicio de la lista.'),
+    mensaje: (value) => (value ? '' : 'Cuéntanos qué necesitas.'),
+  };
+
+  if (form && status) {
+    form.noValidate = true;
+
+    const fields = Object.keys(rules).map((id) => form.querySelector<Field>(`#${id}`)!);
+    const valueOf = (id: string) => fields.find((field) => field.id === id)!.value.trim();
+
+    const validate = (field: Field): boolean => {
+      const error = rules[field.id]!(field.value.trim());
+      const output = form.querySelector<HTMLElement>(`#${field.id}-error`)!;
+      output.textContent = error;
+      output.hidden = !error;
+      if (error) field.setAttribute('aria-invalid', 'true');
+      else field.removeAttribute('aria-invalid');
+      return !error;
+    };
+
+    for (const field of fields) {
+      // Un campo con error se vuelve a revisar mientras la persona lo corrige.
+      field.addEventListener('input', () => {
+        status.textContent = '';
+        if (field.hasAttribute('aria-invalid')) validate(field);
+      });
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      const invalid = fields.filter((field) => !validate(field));
+      if (invalid.length > 0) {
+        status.textContent = '';
+        invalid[0]!.focus();
+        return;
+      }
+
+      const text = [
+        `Hola, ${form.dataset.business}. Quiero hacer una cotización.`,
+        '',
+        `Nombre: ${valueOf('nombre')}`,
+        `Teléfono: ${valueOf('telefono')}`,
+        `Servicio: ${valueOf('servicio')}`,
+        `Mensaje: ${valueOf('mensaje')}`,
+      ].join('\n');
+
+      const link = document.createElement('a');
+      link.href = `${form.action}?text=${encodeURIComponent(text)}`;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.className = 'text-link';
+      link.textContent = 'ábrelo aquí';
+      link.click();
+
+      // El envío lo termina la persona en WhatsApp: aquí nunca se dice "enviado".
+      status.replaceChildren('Falta un paso: envía el mensaje desde WhatsApp. Si no se abrió, ', link, '.');
+    });
+  }
+</script>

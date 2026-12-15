@@ -1,0 +1,31 @@
+---
+import { business } from '../../data/site';
+import { whatsappUrl } from '../../lib/links';
+import ChatIcon from '../ChatIcon.astro';
+---
+
+<section id="negocios" aria-labelledby="titulo-negocios" class="on-dark bg-dark py-20 text-white lg:py-32">
+  <div class="shell grid gap-x-16 gap-y-14 lg:grid-cols-[1.1fr_1fr]">
+    <div class="lg:sticky lg:top-32 lg:self-start">
+      <h2 id="titulo-negocios" class="section-title max-w-[14ch]">{business.title}</h2>
+      <p class="mt-5 max-w-[40ch] text-xl text-white/80">{business.intro}</p>
+      <a href={whatsappUrl(business.message)} target="_blank" rel="noopener" class="btn btn-primary mt-9">
+        <ChatIcon />
+        {business.action}
+      </a>
+    </div>
+
+    {/* La línea vertical con nodos anticipa el cable de la escena 3D (fase 4). */}
+    <ul class="border-l-2 border-white/25">
+      {
+        business.services.map((service) => (
+          <li class="relative pb-11 pl-8 last:pb-0 sm:pl-10">
+            <span class="bg-brand absolute top-1.5 -left-[7px] size-3" aria-hidden="true" />
+            <h3 class="text-2xl">{service.name}</h3>
+            <p class="mt-2 max-w-[42ch] text-white/80">{service.description}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

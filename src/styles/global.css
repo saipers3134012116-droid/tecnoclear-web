@@ -44,6 +44,10 @@
     outline-offset: 3px;
   }
 
+  .on-dark :focus-visible {
+    outline-color: #fff;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
@@ -63,6 +67,10 @@
   max-width: 80rem;
   margin-inline: auto;
   padding-inline: clamp(1.25rem, 4vw, 3rem);
+}
+
+@utility section-title {
+  font-size: clamp(2rem, 4.5vw, 3.25rem);
 }
 
 @utility btn {
