@@ -7,14 +7,17 @@ import { site } from '../../data/site';
 import { quoteUrl } from '../../lib/links';
 import ChatIcon from '../ChatIcon.astro';
 
-/** Nombre de cada pieza y punto del que sale su línea, en las medidas del modelo. */
+/**
+ * Nombre de cada pieza y punto del que sale su línea, en las medidas del modelo.
+ * Hay un punto y un lado para pantallas verticales, y otros para horizontales.
+ */
 const labels = [
-  { part: 'ram', text: 'Memoria', x: 0.2, y: 0.5, side: 'right' },
-  { part: 'cpu', text: 'Procesador', x: -0.35, y: 0, side: 'left' },
-  { part: 'board', text: 'Tarjeta madre', x: -1.6, y: -1.1, side: 'left' },
-  { part: 'disk', text: 'Disco', x: -0.65, y: 0, side: 'left' },
-  { part: 'power', text: 'Fuente', x: 0.75, y: -0.3, side: 'right' },
-  { part: 'fan', text: 'Ventilador', x: -0.5, y: -0.82, side: 'left' },
+  { part: 'ram', text: 'Memoria', x: 0.2, y: 0.5, vertical: 'right', wideX: 0, wideY: -0.9, horizontal: 'bottom' },
+  { part: 'cpu', text: 'Procesador', x: -0.35, y: 0, vertical: 'left', wideX: 0, wideY: 0.42, horizontal: 'top' },
+  { part: 'board', text: 'Tarjeta madre', x: -1.6, y: -1.1, vertical: 'left', wideX: 1.2, wideY: -1.25, horizontal: 'bottom' },
+  { part: 'disk', text: 'Disco', x: -0.65, y: 0, vertical: 'left', wideX: 0, wideY: 0.92, horizontal: 'top' },
+  { part: 'power', text: 'Fuente', x: 0.75, y: -0.3, vertical: 'right', wideX: 0, wideY: -0.55, horizontal: 'bottom' },
+  { part: 'fan', text: 'Ventilador', x: -0.5, y: -0.82, vertical: 'left', wideX: 0, wideY: 0.82, horizontal: 'top' },
 ];
 
 // Imágenes tomadas de la propia escena. La del equipo desarmado reemplaza al 3D cuando no se puede mostrar.
@@ -35,52 +38,63 @@ const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 8
   }
 </script>
 
-<section aria-labelledby="titulo-portada" class="hero shell">
-  <div class="hero-text">
-    <h1 id="titulo-portada" class="max-w-[16ch] text-[clamp(2.25rem,7vw,3.75rem)] lg:text-[clamp(2.75rem,4.7vw,4.25rem)]">
-      {site.headline}
-    </h1>
-    <p class="text-muted mt-4 max-w-[42ch] text-lg leading-normal sm:text-xl lg:mt-6">{site.intro}</p>
-    <div class="mt-6 flex flex-wrap gap-x-4 gap-y-3 lg:mt-9">
-      <a href={quoteUrl} target="_blank" rel="noopener" class="btn btn-primary">
-        <ChatIcon />
-        Cotizar por WhatsApp
-      </a>
-      <a href="#servicios" class="btn btn-secondary">Ver servicios</a>
+<section aria-labelledby="titulo-portada" class="hero" id="portada-recorrido">
+  <div class="hero-text shell">
+    <div class="hero-copy">
+      <h1 id="titulo-portada" class="max-w-[16ch] text-[clamp(2.25rem,7vw,3.75rem)] lg:text-[clamp(2.75rem,4.7vw,4.25rem)]">
+        {site.headline}
+      </h1>
+      <p class="text-muted mt-4 max-w-[42ch] text-lg leading-normal sm:text-xl lg:mt-6">{site.intro}</p>
+      <div class="mt-6 flex flex-wrap gap-x-4 gap-y-3 lg:mt-9">
+        <a href={quoteUrl} target="_blank" rel="noopener" class="btn btn-primary">
+          <ChatIcon />
+          Cotizar por WhatsApp
+        </a>
+        <a href="#servicios" class="btn btn-secondary">Ver servicios</a>
+      </div>
     </div>
   </div>
 
-  <div class="hero-track" id="portada-recorrido">
-    <div class="hero-stage">
+  <div class="hero-stage">
+    <div class="hero-slot" id="portada-lugar">
       <Image
         src={closedImage}
         alt="Computador rojo rodeado por un anillo en órbita, del que se desprenden cubos rojos"
-        widths={[400, 800, 1254]}
-        sizes="(min-width: 64rem) 45vw, 96vw"
+        widths={[400, 800, closedImage.width]}
+        sizes="(min-width: 64rem) 52vw, 96vw"
         loading="eager"
         class="hero-closed"
       />
-      <picture class="hero-open">
-        <source media="(min-width: 64rem)" srcset={openWide.src} width={openWideImage.width} height={openWideImage.height} />
-        <img
-          src={openTall.src}
-          width={openTallImage.width}
-          height={openTallImage.height}
-          loading="lazy"
-          decoding="async"
-          alt="Computador desarmado en el aire, con sus piezas a la vista: memoria, procesador, tarjeta madre, disco, fuente y ventilador"
-        />
-      </picture>
-      <canvas id="portada-lienzo" aria-hidden="true"></canvas>
-      <div aria-hidden="true">
-        {
-          labels.map((label) => (
-            <span class="hero-label" data-part={label.part} data-x={label.x} data-y={label.y} data-side={label.side}>
-              <span>{label.text}</span>
-            </span>
-          ))
-        }
-      </div>
+    </div>
+    <picture class="hero-open">
+      <source media="(min-width: 64rem)" srcset={openWide.src} width={openWideImage.width} height={openWideImage.height} />
+      <img
+        src={openTall.src}
+        width={openTallImage.width}
+        height={openTallImage.height}
+        loading="lazy"
+        decoding="async"
+        alt="Computador desarmado en el aire, con sus piezas a la vista: memoria, procesador, tarjeta madre, disco, fuente y ventilador"
+      />
+    </picture>
+    <canvas id="portada-lienzo" aria-hidden="true"></canvas>
+    <div aria-hidden="true">
+      {
+        labels.map((label) => (
+          <span
+            class="hero-label"
+            data-part={label.part}
+            data-x={label.x}
+            data-y={label.y}
+            data-vertical={label.vertical}
+            data-wide-x={label.wideX}
+            data-wide-y={label.wideY}
+            data-horizontal={label.horizontal}
+          >
+            <span>{label.text}</span>
+          </span>
+        ))
+      }
     </div>
   </div>
 </section>
@@ -89,6 +103,7 @@ const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 8
   .hero {
     --header: 4.5rem;
     --stage: calc(100svh - var(--header));
+    position: relative;
     overflow-x: clip;
   }
 
@@ -98,15 +113,13 @@ const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 8
     padding-block: 1.75rem 1rem;
   }
 
+  /* Los toques y el scroll pasan de largo. */
   .hero-stage {
-    position: relative;
-    margin-inline: calc(-1 * clamp(1.25rem, 4vw, 3rem));
-    /* Los toques y el scroll pasan de largo. */
     pointer-events: none;
   }
 
   /* Sin escena 3D se ve el equipo desarmado; con ella, el armado cubre la espera. */
-  .hero-closed,
+  .hero-slot,
   canvas {
     display: none;
   }
@@ -122,17 +135,53 @@ const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 8
     display: none;
   }
 
+  /* El lienzo ocupa toda la pantalla y se queda fijo; el texto pasa por encima con el scroll normal. */
+  :global(.escena-3d) .hero {
+    height: 540svh;
+    margin-bottom: -60svh;
+  }
+
+  /* La cámara entra en la pantalla del monitor y su blanco se vuelve el fondo de Servicios. */
+  :global(.escena-3d #servicios) {
+    position: relative;
+    border-top-color: transparent;
+  }
+
+  :global(.escena-3d) .hero-stage {
+    position: sticky;
+    top: var(--header);
+    height: var(--stage);
+    overflow: hidden;
+    background: radial-gradient(ellipse 75% 70% at 60% 42%, #fff, var(--color-paper) 55%, #dfe2e6);
+  }
+
+  :global(.escena-3d) .hero-text {
+    position: absolute;
+    inset: 0 0 auto;
+    pointer-events: none;
+  }
+
+  :global(.escena-3d) .hero-text a {
+    pointer-events: auto;
+  }
+
   :global(.escena-3d) canvas {
     display: block;
   }
 
-  :global(.escena-3d) .hero-closed {
+  /* Lugar del equipo al abrir la página. La escena lo mide para empezar justo ahí. */
+  :global(.escena-3d) .hero-slot {
     display: block;
     position: absolute;
-    top: 0;
-    left: 1%;
-    width: 98%;
-    height: auto;
+    inset-inline: 0;
+    top: 25.5rem;
+    height: max(calc(var(--stage) - 26rem), 14rem);
+  }
+
+  .hero-closed {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
     transition: opacity 400ms;
   }
 
@@ -157,56 +206,36 @@ const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 8
     opacity: 1;
   }
 
-  :global(.escena-3d) .hero-track {
-    height: 300svh;
-  }
-
-  :global(.escena-3d) .hero-stage {
-    position: sticky;
-    top: var(--header);
-    height: var(--stage);
-  }
-
   @media (min-width: 64rem) {
-    .hero {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-      align-items: center;
-    }
-
-    :global(.escena-3d) .hero {
-      align-items: start;
-    }
-
-    :global(.escena-3d) .hero-text {
-      position: sticky;
-      top: var(--header);
+    .hero-text {
       display: flex;
-      flex-direction: column;
-      justify-content: center;
+      align-items: center;
       min-height: var(--stage);
     }
 
-    :global(.escena-3d) .hero-track {
-      height: 340svh;
+    .hero-copy {
+      width: 42%;
     }
 
-    .hero-stage {
-      margin-left: 0;
+    :global(.escena-3d) .hero {
+      height: 600svh;
+    }
+
+    :global(.escena-3d) .hero-slot {
+      inset: 3% 2% 3% 44%;
+      height: auto;
+    }
+
+    :global(html:not(.escena-3d)) .hero-stage {
+      position: absolute;
+      inset: 0 0 0 42%;
     }
 
     .hero-open img {
-      width: min(100%, 38rem);
-      max-height: calc(100svh - var(--header));
+      width: 100%;
+      height: var(--stage);
       object-fit: contain;
-      padding-block: 2rem;
-    }
-
-    :global(.escena-3d) .hero-closed {
-      top: 50%;
-      left: 5.4%;
-      width: 88.8%;
-      translate: 0 -58%;
+      padding: 2rem;
     }
   }
 
@@ -256,6 +285,30 @@ const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 8
     right: var(--linea, 2.5rem);
   }
 
+  .hero-label[data-side='top']::before,
+  .hero-label[data-side='bottom']::before {
+    top: 0;
+    left: -1px;
+    width: 2px;
+    height: var(--linea, 2.5rem);
+  }
+
+  .hero-label[data-side='top']::before {
+    top: auto;
+    bottom: 0;
+  }
+
+  .hero-label[data-side='top'] > span {
+    top: auto;
+    bottom: var(--linea, 2.5rem);
+    translate: -50% 0;
+  }
+
+  .hero-label[data-side='bottom'] > span {
+    top: var(--linea, 2.5rem);
+    translate: -50% 0;
+  }
+
   @media (max-width: 47.99rem) {
     .hero-label {
       --linea: 1rem;
@@ -268,9 +321,10 @@ const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 8
   const root = document.documentElement;
   const track = document.querySelector<HTMLElement>('#portada-recorrido');
   const canvas = document.querySelector<HTMLCanvasElement>('#portada-lienzo');
+  const slot = document.querySelector<HTMLElement>('#portada-lugar');
   const stage = canvas?.parentElement;
 
-  if (root.classList.contains('escena-3d') && track && canvas && stage) {
+  if (root.classList.contains('escena-3d') && track && canvas && slot && stage) {
     let stop: (() => void) | undefined;
 
     // Vuelve a la imagen sin cambiar la altura de la página.
@@ -310,6 +364,7 @@ const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 8
         const started = await startHero({
           track,
           canvas,
+          slot,
           labels: [...stage.querySelectorAll<HTMLElement>('.hero-label')],
           onReady: () => (stage.dataset.listo = ''),
           onFail: showImage,

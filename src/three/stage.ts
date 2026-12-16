@@ -1,6 +1,9 @@
-import { HemisphereLight, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
+import { NeutralToneMapping, PCFShadowMap, PerspectiveCamera, Scene, Texture, WebGLRenderer } from 'three';
+import { createReflections } from './studio';
 
 const MAX_PIXEL_RATIO = 2;
+/** A pantalla completa, un monitor grande pediría demasiados píxeles: este es el tope por cuadro. */
+const MAX_PIXELS = 4_200_000;
 
 /** Cede el turno al navegador, para que la página responda mientras se arma la escena. */
 export const nextTask = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
@@ -17,6 +20,8 @@ export interface Stage {
 
 interface StageOptions {
   canvas: HTMLCanvasElement;
+  /** Estudio claro para la portada, cuarto oscuro para el rack. */
+  mood: 'light' | 'dark';
   /** Se llama en cada cuadro, solo mientras la escena está a la vista. */
   onFrame: (elapsed: number, delta: number) => void;
   onResize?: (width: number, height: number) => void;
@@ -27,24 +32,29 @@ interface StageOptions {
  * Base común de las escenas: renderizador, luz ambiental, tamaño y pausa.
  * No dibuja si el lienzo está fuera de pantalla o la pestaña está oculta.
  */
-export function createStage({ canvas, onFrame, onResize, onContextLost }: StageOptions): Stage {
-  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
+export function createStage({ canvas, mood, onFrame, onResize, onContextLost }: StageOptions): Stage {
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
   // Revisar errores obliga a esperar la compilación y bloquea la página: solo en desarrollo.
   renderer.debug.checkShaderErrors = import.meta.env.DEV;
 
+  // Conserva el rojo de la marca y suaviza los brillos.
+  renderer.toneMapping = NeutralToneMapping;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFShadowMap;
+
   const scene = new Scene();
-  // Luz de relleno simple: un mapa de reflejos bloquearía la página mientras se calcula.
-  scene.add(new HemisphereLight('#ffffff', '#9aa2ab', 2.3));
+  const reflections = createReflections(renderer, mood);
+  scene.environment = reflections.texture;
 
-
-  const camera = new PerspectiveCamera(26, 1, 1, 80);
+  const camera = new PerspectiveCamera(26, 1, 0.5, 80);
   const size = { width: 1, height: 1 };
   let pixelRatio = Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
 
   const resize = () => {
     size.width = Math.max(1, canvas.clientWidth);
     size.height = Math.max(1, canvas.clientHeight);
-    renderer.setPixelRatio(pixelRatio);
+    const limit = Math.sqrt(MAX_PIXELS / (size.width * size.height));
+    renderer.setPixelRatio(Math.min(pixelRatio, limit));
     renderer.setSize(size.width, size.height, false);
     camera.aspect = size.width / size.height;
     camera.updateProjectionMatrix();
@@ -67,8 +77,8 @@ export function createStage({ canvas, onFrame, onResize, onContextLost }: StageO
 
     // Si el equipo no alcanza a dibujar con fluidez, baja la resolución por pasos.
     slowFrames = raw > 28 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
-    if (slowFrames > 30 && pixelRatio > 1) {
-      pixelRatio = Math.max(1, pixelRatio - 0.5);
+    if (slowFrames > 30 && pixelRatio > 0.75) {
+      pixelRatio = Math.max(0.75, pixelRatio - 0.25);
       slowFrames = 0;
       resize();
     }
@@ -132,10 +142,11 @@ export function createStage({ canvas, onFrame, onResize, onContextLost }: StageO
         const { geometry, material } = object as { geometry?: { dispose(): void }; material?: unknown };
         geometry?.dispose();
         for (const item of [material].flat()) {
-          (item as { map?: { dispose(): void } } | undefined)?.map?.dispose();
+          for (const value of Object.values(item ?? {})) if (value instanceof Texture) value.dispose();
           (item as { dispose?: () => void } | undefined)?.dispose?.();
         }
       });
+      reflections.dispose();
       renderer.dispose();
     },
   };

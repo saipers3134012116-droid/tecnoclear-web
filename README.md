@@ -74,6 +74,9 @@ Después de publicar, abre el sitio en un celular, prueba un botón de WhatsApp 
 
 ## Sobre el 3D
 
+- Las dos escenas ocupan toda la pantalla y avanzan con el scroll. En la portada el equipo se desarma, se vuelve a armar y la cámara entra en el monitor. En "Para negocios" la cámara sigue los cables desde el rack.
+- El recorrido de la portada está al final de `src/three/hero.ts`, y las tomas de cámara de "Para negocios" están en `SHOTS`, al inicio de `src/three/business.ts`.
+- Si el equipo del visitante no alcanza a dibujar con fluidez, la escena baja sola su resolución.
 - Las personas que piden menos movimiento en su equipo, usan ahorro de datos o no tienen WebGL ven imágenes fijas en lugar de las animaciones.
 - Esas imágenes (`portada-*.png`, `negocios-red.png` y `public/compartir.jpg`) son capturas de las escenas. Si cambias los modelos o la frase de la portada, hay que volver a hacerlas.
 
