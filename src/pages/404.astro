@@ -1,0 +1,12 @@
+---
+import { site } from '../data/site';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title={`Página no encontrada | ${site.name}`}>
+  <article class="shell py-24 lg:py-36">
+    <p class="kicker">Error 404</p>
+    <h1 class="display mt-5 max-w-[16ch]">Esta página <span class="accent">no existe</span>.</h1>
+    <a href="/" class="btn btn-primary mt-10">Volver al inicio</a>
+  </article>
+</Base>
