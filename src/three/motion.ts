@@ -9,7 +9,11 @@ export class Spring {
     /** 1 = sin rebote. */
     private readonly damping = 1,
     public value = 0,
-  ) {}
+    /** false: arranca en `value` y se mueve hasta el destino, en vez de aparecer ya en él. */
+    snap = true,
+  ) {
+    this.started = !snap;
+  }
 
   step(target: number, delta: number): number {
     // El primer cuadro arranca en su sitio: quien recarga a mitad de página no ve un salto.

@@ -1,7 +1,7 @@
 import { NeutralToneMapping, PCFShadowMap, PerspectiveCamera, Scene, Texture, WebGLRenderer } from 'three';
 import { createReflections } from './studio';
 
-const MAX_PIXEL_RATIO = 2;
+const MAX_PIXEL_RATIO = 1.5;
 /** A pantalla completa, un monitor grande pediría demasiados píxeles: este es el tope por cuadro. */
 const MAX_PIXELS = 4_200_000;
 
@@ -20,8 +20,10 @@ export interface Stage {
 
 interface StageOptions {
   canvas: HTMLCanvasElement;
-  /** Estudio claro para la portada, cuarto oscuro para el rack. */
-  mood: 'light' | 'dark';
+  /** Estudio de fondo oscuro para la portada, cuarto técnico para el rack. */
+  mood: 'night' | 'dark';
+  /** Sombras calculadas: se apagan en celulares y equipos sencillos. */
+  shadows?: boolean;
   /** Se llama en cada cuadro, solo mientras la escena está a la vista. */
   onFrame: (elapsed: number, delta: number) => void;
   onResize?: (width: number, height: number) => void;
@@ -32,14 +34,14 @@ interface StageOptions {
  * Base común de las escenas: renderizador, luz ambiental, tamaño y pausa.
  * No dibuja si el lienzo está fuera de pantalla o la pestaña está oculta.
  */
-export function createStage({ canvas, mood, onFrame, onResize, onContextLost }: StageOptions): Stage {
+export function createStage({ canvas, mood, shadows = true, onFrame, onResize, onContextLost }: StageOptions): Stage {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
   // Revisar errores obliga a esperar la compilación y bloquea la página: solo en desarrollo.
   renderer.debug.checkShaderErrors = import.meta.env.DEV;
 
   // Conserva el rojo de la marca y suaviza los brillos.
   renderer.toneMapping = NeutralToneMapping;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = shadows;
   renderer.shadowMap.type = PCFShadowMap;
 
   const scene = new Scene();

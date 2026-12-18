@@ -1,28 +1,88 @@
 ---
 /**
- * Entrada discreta de los bloques marcados con `data-aparece`.
+ * Movimiento compartido de la página:
+ * - `data-aparece`: el bloque sube un poco y aparece al entrar en pantalla.
+ * - `data-aparece-grupo`: sus hijos aparecen uno tras otro.
+ * - `data-tilt`: la tarjeta se inclina hacia el mouse y una luz roja lo sigue.
+ * - `data-contar`: el número cuenta desde cero al entrar en pantalla.
  * El contenido nunca se oculta de antemano: si esto no se ejecuta, la página se ve completa.
  */
 ---
 
 <script>
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const easeOut = 'cubic-bezier(0.23, 1, 0.32, 1)';
 
-  const observer = new IntersectionObserver((entries) => {
-    for (const { target, isIntersecting, boundingClientRect } of entries) {
-      if (!isIntersecting) continue;
-      observer.unobserve(target);
-      // Solo se anima lo que entra desde abajo, no lo que ya estaba a la vista.
-      if (reduced.matches || boundingClientRect.top < window.innerHeight * 0.5) continue;
-      target.animate(
-        [
-          { opacity: 0, transform: 'translateY(16px)' },
+  /** Pausas entre hijos: cortas y no todas iguales, para que el grupo se lea como un solo movimiento. */
+  const delays = [0, 50, 90, 125, 155, 180, 200, 220];
+
+  const enter = (element: Element, delay = 0) => {
+    // Con menos movimiento solo cambia la opacidad.
+    const keyframes = reduced.matches
+      ? [{ opacity: 0 }, { opacity: 1 }]
+      : [
+          { opacity: 0, transform: 'translateY(14px)' },
           { opacity: 1, transform: 'none' },
-        ],
-        { duration: 450, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' },
-      );
-    }
-  });
+        ];
+    element.animate(keyframes, { duration: reduced.matches ? 200 : 300, delay, easing: easeOut, fill: 'backwards' });
+  };
 
-  for (const element of document.querySelectorAll('[data-aparece]')) observer.observe(element);
+  const count = (element: HTMLElement) => {
+    const target = Number(element.dataset.contar);
+    if (!target || reduced.matches) return;
+    const start = performance.now();
+    const duration = 900;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      element.textContent = String(Math.round(target * (1 - (1 - t) ** 3)));
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    element.textContent = '0';
+    requestAnimationFrame(tick);
+  };
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting, boundingClientRect } of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        for (const number of target.querySelectorAll<HTMLElement>('[data-contar]')) count(number);
+        // Solo se anima lo que entra desde abajo, no lo que ya estaba a la vista al cargar.
+        if (boundingClientRect.top < window.innerHeight * 0.5) continue;
+        if (target.hasAttribute('data-aparece-grupo')) {
+          [...target.children].forEach((child, i) => enter(child, delays[Math.min(i, delays.length - 1)]));
+        } else {
+          enter(target);
+        }
+      }
+    },
+    { rootMargin: '0px 0px -8% 0px' },
+  );
+
+  for (const element of document.querySelectorAll('[data-aparece], [data-aparece-grupo]')) observer.observe(element);
+
+  // Inclinación 3D: solo con mouse, y nunca con menos movimiento.
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+  if (fine.matches && !reduced.matches) {
+    for (const card of document.querySelectorAll<HTMLElement>('[data-tilt]')) {
+      let frame = 0;
+      card.addEventListener('pointermove', (event) => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+          const box = card.getBoundingClientRect();
+          const x = (event.clientX - box.left) / box.width;
+          const y = (event.clientY - box.top) / box.height;
+          card.style.transform = `perspective(900px) rotateX(${((0.5 - y) * 6).toFixed(2)}deg) rotateY(${((x - 0.5) * 7).toFixed(2)}deg) translateY(-2px)`;
+          card.style.setProperty('--luz-x', `${(x * 100).toFixed(1)}%`);
+          card.style.setProperty('--luz-y', `${(y * 100).toFixed(1)}%`);
+          card.style.setProperty('--luz', '0.14');
+        });
+      });
+      card.addEventListener('pointerleave', () => {
+        cancelAnimationFrame(frame);
+        card.style.transform = '';
+        card.style.setProperty('--luz', '0');
+      });
+    }
+  }
 </script>

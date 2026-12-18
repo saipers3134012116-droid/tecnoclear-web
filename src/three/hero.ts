@@ -45,7 +45,7 @@ export async function startHero({ track, canvas, slot, labels, onReady, onFail }
   const { group: cubeGroup, cubes } = createCubes(simple);
   const contact = createShadow();
   contact.position.y = FLOOR + 0.005;
-  const floor = new Mesh(new PlaneGeometry(40, 40).rotateX(-Math.PI / 2), new ShadowMaterial({ color: '#1b1e22' }));
+  const floor = new Mesh(new PlaneGeometry(40, 40).rotateX(-Math.PI / 2), new ShadowMaterial({ color: '#000000' }));
   floor.position.y = FLOOR;
   floor.receiveShadow = true;
 
@@ -61,6 +61,8 @@ export async function startHero({ track, canvas, slot, labels, onReady, onFail }
    * center: del lado del texto al centro. open: desarmado. hold: paseo por las piezas. dive: entrada a la pantalla.
    */
   const view = { center: 0, open: 0, hold: 0, labels: 0, dive: 0 };
+  /** Entrada al cargar: el equipo sube y gira hasta su lugar. */
+  const intro = new Spring(9, 0.85, 0, false);
   // Los resortes siguen al scroll con inercia: cada cosa arranca y frena según su peso.
   const springs = {
     center: new Spring(60),
@@ -85,7 +87,8 @@ export async function startHero({ track, canvas, slot, labels, onReady, onFail }
   await nextTask();
   const stage = createStage({
     canvas,
-    mood: 'light',
+    mood: 'night',
+    shadows: !simple,
     onContextLost: onFail,
     onResize: (width, height) => {
       layout = layoutFor(width, height);
@@ -105,6 +108,7 @@ export async function startHero({ track, canvas, slot, labels, onReady, onFail }
       const entering = smooth(dive);
       /** Al entrar en la pantalla todo lo demás se aquieta. */
       const calm = 1 - Math.min(1, dive * 1.6);
+      const arrive = intro.step(1, delta);
 
       // Al armarse queda de frente, listo para que la cámara entre en la pantalla.
       const closedTurn = lerp(-0.42, 0, Math.min(1, smooth(hold) * 0.6 + dive * 1.5));
@@ -113,7 +117,9 @@ export async function startHero({ track, canvas, slot, labels, onReady, onFail }
         lerp(closedTurn, layout.y + (hold - 0.5) * 2 * layout.turn, open),
         Math.sin(Math.PI * clamp(open, 0, 1)) * 0.06,
       );
-      pose.position.y = Math.sin(time * 0.8) * 0.04 * open * calm;
+      pose.position.y = Math.sin(time * 0.8) * 0.04 * open * calm - (1 - arrive) * 0.9;
+      pose.rotation.y -= (1 - arrive) * 0.7;
+      pose.scale.setScalar(0.92 + 0.08 * arrive);
       tilt.rotation.y = springs.x.step(pointer.x * 0.16, delta) * calm;
       tilt.rotation.x = springs.y.step(pointer.y * 0.08, delta) * calm * open;
 
@@ -161,7 +167,7 @@ export async function startHero({ track, canvas, slot, labels, onReady, onFail }
       // Desarmado flota en el aire: la sombra del piso desaparece.
       const ground = Math.max(0, 1 - open * 2.4) * calm;
       contact.material.opacity = ground;
-      floor.material.opacity = ground * 0.22;
+      floor.material.opacity = ground * 0.45;
 
       // Cámara: del lugar junto al texto al centro, y al final hasta llenar todo con la pantalla.
       const tangent = Math.tan(degToRad(camera.fov / 2));
@@ -213,9 +219,12 @@ export async function startHero({ track, canvas, slot, labels, onReady, onFail }
   key.shadow.bias = -0.0004;
   key.shadow.normalBias = 0.025;
   key.shadow.radius = 5;
-  const rim = new DirectionalLight('#ffffff', 1.2);
+  const rim = new DirectionalLight('#ffffff', 1.4);
   rim.position.set(7, 3, -6);
-  stage.scene.add(tilt, contact, floor, key, rim);
+  // Contraluz rojo: dibuja el borde del equipo sobre el fondo oscuro.
+  const glow = new DirectionalLight('#ff2a3a', 2.2);
+  glow.position.set(-6, 2, -7);
+  stage.scene.add(tilt, contact, floor, key, rim, glow);
   stage.start();
   await nextTask();
 

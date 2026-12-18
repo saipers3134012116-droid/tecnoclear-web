@@ -1,0 +1,45 @@
+---
+import { business } from '../../data/site';
+import { whatsappUrl } from '../../lib/links';
+import Icon from '../Icon.astro';
+---
+
+{/* Única franja roja de la página: el llamado a la acción para empresas. */}
+<section aria-label="Agenda una visita para tu negocio" class="cta">
+  <div class="shell flex flex-col items-start justify-between gap-8 py-14 md:flex-row md:items-center lg:py-16" data-aparece>
+    <p class="font-display max-w-[24ch] text-[clamp(1.75rem,3.6vw,2.75rem)] leading-[1.05] font-bold tracking-[-0.03em] text-balance">
+      {business.intro}
+    </p>
+    <a href={whatsappUrl(business.message)} target="_blank" rel="noopener" class="btn cta-button">
+      <Icon name="chat" size={20} />
+      {business.action}
+    </a>
+  </div>
+</section>
+
+<style>
+  .cta {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 60% 120% at 100% 0%, rgb(255 255 255 / 0.16), transparent 60%),
+      var(--color-brand);
+    color: #fff;
+  }
+
+  .cta-button {
+    background: #fff;
+    color: #b80c19;
+    box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.5);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .cta-button:hover {
+      background: #f2f2f2;
+    }
+  }
+
+  .cta :global(:focus-visible) {
+    outline-color: #fff;
+  }
+</style>

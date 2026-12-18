@@ -63,6 +63,7 @@ export async function startBusiness({ canvas, steps, onReady, onFail }: Business
   const stage = createStage({
     canvas,
     mood: 'dark',
+    shadows: !simple,
     onContextLost: onFail,
     onFrame: (time, delta) => {
       const [cabling, network, cameras, rackProgress] = springs.map((spring, i) =>

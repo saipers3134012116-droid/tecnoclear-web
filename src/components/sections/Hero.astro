@@ -5,7 +5,7 @@ import openTallImage from '../../assets/portada-desarmado-celular.png';
 import openWideImage from '../../assets/portada-desarmado.png';
 import { site } from '../../data/site';
 import { quoteUrl } from '../../lib/links';
-import ChatIcon from '../ChatIcon.astro';
+import Icon from '../Icon.astro';
 
 /**
  * Nombre de cada pieza y punto del que sale su línea, en las medidas del modelo.
@@ -20,49 +20,83 @@ const labels = [
   { part: 'fan', text: 'Ventilador', x: -0.5, y: -0.82, vertical: 'left', wideX: 0, wideY: 0.82, horizontal: 'top' },
 ];
 
+/** La palabra clave del título va en rojo; el texto sigue saliendo de `site.ts`. */
+const keyword = 'computadores';
+const [before = site.headline, after = ''] = site.headline.split(keyword);
+const hasKeyword = site.headline.includes(keyword);
+
 // Imágenes tomadas de la propia escena. La del equipo desarmado reemplaza al 3D cuando no se puede mostrar.
-const openWide = await getImage({ src: openWideImage, format: 'webp', quality: 85 });
-const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 85 });
+const openWide = await getImage({ src: openWideImage, format: 'webp', quality: 82 });
+const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 82 });
 ---
 
 {
-  /* Decide antes de pintar si habrá escena 3D, para que la página no salte al cargarla. */
+  /*
+    Decide antes de pintar qué versión ver, para que la página no salte al cargarla:
+    - escena-3d: hay WebGL, movimiento y un equipo con memoria y núcleos suficientes.
+    - movimiento: el resto, sin pedir menos movimiento, ve la imagen con una animación solo de CSS.
+    Quien pide menos movimiento o ahorra datos ve la imagen quieta.
+  */
 }
 <script is:inline>
-  if (
-    window.WebGLRenderingContext &&
-    matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 560px)').matches &&
-    !(navigator.connection && navigator.connection.saveData)
-  ) {
-    document.documentElement.classList.add('escena-3d');
-  }
+  (function () {
+    var root = document.documentElement;
+    var nav = navigator;
+    var motion = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+    var saveData = nav.connection && nav.connection.saveData;
+    var weak = (nav.deviceMemory && nav.deviceMemory < 4) || (nav.hardwareConcurrency && nav.hardwareConcurrency < 4);
+    if (motion && !saveData) root.classList.add('movimiento');
+    if (window.WebGLRenderingContext && motion && !saveData && !weak && matchMedia('(min-height: 560px)').matches) {
+      root.classList.add('escena-3d');
+    }
+  })();
 </script>
 
 <section aria-labelledby="titulo-portada" class="hero" id="portada-recorrido">
   <div class="hero-text shell">
     <div class="hero-copy">
-      <h1 id="titulo-portada" class="max-w-[16ch] text-[clamp(2.25rem,7vw,3.75rem)] lg:text-[clamp(2.75rem,4.7vw,4.25rem)]">
-        {site.headline}
+      <p class="kicker rise" style="--d: 0">{site.name} · {site.address.city}</p>
+      <h1 id="titulo-portada" class="hero-title rise" style="--d: 1">
+        {
+          hasKeyword ? (
+            <>
+              {before}
+              <span class="accent">{keyword}</span>
+              {after}
+            </>
+          ) : (
+            site.headline
+          )
+        }
       </h1>
-      <p class="text-muted mt-4 max-w-[42ch] text-lg leading-normal sm:text-xl lg:mt-6">{site.intro}</p>
-      <div class="mt-6 flex flex-wrap gap-x-4 gap-y-3 lg:mt-9">
+      <p class="text-muted rise mt-5 max-w-[40ch] text-lg leading-relaxed sm:text-xl lg:mt-7" style="--d: 2">
+        {site.intro}
+      </p>
+      <div class="rise mt-7 flex flex-wrap gap-3 lg:mt-10" style="--d: 3">
         <a href={quoteUrl} target="_blank" rel="noopener" class="btn btn-primary">
-          <ChatIcon />
+          <Icon name="chat" size={20} />
           Cotizar por WhatsApp
         </a>
-        <a href="#servicios" class="btn btn-secondary">Ver servicios</a>
+        <a href="#servicios" class="btn btn-secondary group">
+          Ver servicios
+          <Icon name="arrow" size={18} class="transition-transform duration-200 group-hover:translate-x-0.5" />
+        </a>
       </div>
     </div>
   </div>
 
   <div class="hero-stage">
+    <div class="hero-glow" aria-hidden="true"></div>
     <div class="hero-slot" id="portada-lugar">
       <Image
         src={closedImage}
         alt="Computador rojo rodeado por un anillo en órbita, del que se desprenden cubos rojos"
         widths={[400, 800, closedImage.width]}
         sizes="(min-width: 64rem) 52vw, 96vw"
+        format="webp"
+        quality={82}
         loading="eager"
+        fetchpriority="high"
         class="hero-closed"
       />
     </div>
@@ -72,7 +106,7 @@ const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 8
         src={openTall.src}
         width={openTallImage.width}
         height={openTallImage.height}
-        loading="lazy"
+        loading="eager"
         decoding="async"
         alt="Computador desarmado en el aire, con sus piezas a la vista: memoria, procesador, tarjeta madre, disco, fuente y ventilador"
       />
@@ -110,12 +144,43 @@ const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 8
   .hero-text {
     position: relative;
     z-index: 1;
-    padding-block: 1.75rem 1rem;
+    padding-block: 2.25rem 1rem;
+  }
+
+  .hero-title {
+    margin-top: 1.25rem;
+    max-width: 15ch;
+    font-size: clamp(2.5rem, 8vw, 4rem);
+    letter-spacing: -0.04em;
+    line-height: 0.98;
+  }
+
+  /* Entrada al cargar: cada bloque sube un poco, uno tras otro. */
+  :global(.movimiento) .rise {
+    animation: rise 520ms var(--ease-out) both;
+    animation-delay: calc(var(--d) * 70ms + 60ms);
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
   }
 
   /* Los toques y el scroll pasan de largo. */
   .hero-stage {
+    position: relative;
     pointer-events: none;
+  }
+
+  /* Luz roja suave detrás del equipo: lo separa del fondo oscuro. */
+  .hero-glow {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 38% 42% at 50% 50%, rgb(224 16 32 / 0.16), transparent 70%),
+      radial-gradient(ellipse 70% 60% at 50% 55%, rgb(255 255 255 / 0.05), transparent 70%);
   }
 
   /* Sin escena 3D se ve el equipo desarmado; con ella, el armado cubre la espera. */
@@ -131,6 +196,17 @@ const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 8
     padding-block: 1rem 3rem;
   }
 
+  /* Versión para equipos sencillos: la imagen flota despacio, solo con CSS. */
+  :global(.movimiento:not(.escena-3d)) .hero-open img {
+    animation: float 7s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    50% {
+      transform: translateY(-12px) rotate(-0.6deg);
+    }
+  }
+
   :global(.escena-3d) .hero-open {
     display: none;
   }
@@ -141,10 +217,10 @@ const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 8
     margin-bottom: -60svh;
   }
 
-  /* La cámara entra en la pantalla del monitor y su blanco se vuelve el fondo de Servicios. */
+  /* La cámara entra en la pantalla del monitor y la sección siguiente sube sobre ella. */
+  :global(.escena-3d #confianza),
   :global(.escena-3d #servicios) {
     position: relative;
-    border-top-color: transparent;
   }
 
   :global(.escena-3d) .hero-stage {
@@ -152,7 +228,11 @@ const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 8
     top: var(--header);
     height: var(--stage);
     overflow: hidden;
-    background: radial-gradient(ellipse 75% 70% at 60% 42%, #fff, var(--color-paper) 55%, #dfe2e6);
+    background: radial-gradient(ellipse 80% 75% at 62% 45%, #1f2227, #15171b 45%, var(--color-paper) 80%);
+  }
+
+  :global(.escena-3d) .hero-glow {
+    inset: 0 0 0 30%;
   }
 
   :global(.escena-3d) .hero-text {
@@ -165,6 +245,22 @@ const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 8
     pointer-events: auto;
   }
 
+  /* Parallax: el texto se va más despacio que el scroll y se desvanece, sobre la escena fija. */
+  @supports (animation-timeline: scroll()) {
+    :global(.escena-3d.movimiento) .hero-copy {
+      animation: copy-away linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 90svh;
+    }
+  }
+
+  @keyframes copy-away {
+    to {
+      opacity: 0;
+      transform: translateY(35svh);
+    }
+  }
+
   :global(.escena-3d) canvas {
     display: block;
   }
@@ -174,15 +270,15 @@ const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 8
     display: block;
     position: absolute;
     inset-inline: 0;
-    top: 25.5rem;
-    height: max(calc(var(--stage) - 26rem), 14rem);
+    top: 26rem;
+    height: max(calc(var(--stage) - 26.5rem), 14rem);
   }
 
   .hero-closed {
     width: 100%;
     height: 100%;
     object-fit: contain;
-    transition: opacity 400ms;
+    transition: opacity 200ms ease;
   }
 
   .hero-stage:not([data-listo]) .hero-label {
@@ -199,7 +295,7 @@ const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 8
     width: 100%;
     height: 100%;
     opacity: 0;
-    transition: opacity 400ms;
+    transition: opacity 300ms ease;
   }
 
   .hero-stage[data-listo] canvas {
@@ -207,6 +303,10 @@ const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 8
   }
 
   @media (min-width: 64rem) {
+    .hero {
+      min-height: var(--stage);
+    }
+
     .hero-text {
       display: flex;
       align-items: center;
@@ -214,7 +314,11 @@ const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 8
     }
 
     .hero-copy {
-      width: 42%;
+      width: 44%;
+    }
+
+    .hero-title {
+      font-size: clamp(3rem, 5.4vw, 5rem);
     }
 
     :global(.escena-3d) .hero {
@@ -222,7 +326,7 @@ const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 8
     }
 
     :global(.escena-3d) .hero-slot {
-      inset: 3% 2% 3% 44%;
+      inset: 3% 2% 3% 45%;
       height: auto;
     }
 
@@ -244,7 +348,8 @@ const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 8
     top: 0;
     left: 0;
     opacity: 0;
-    font-size: 1rem;
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
     font-weight: 600;
     line-height: 1;
     white-space: nowrap;
@@ -256,17 +361,18 @@ const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 8
     top: -1px;
     width: var(--linea, 2.5rem);
     height: 2px;
-    background: var(--color-ink);
+    background: rgb(242 242 242 / 0.7);
   }
 
   .hero-label > span {
     position: absolute;
     top: 0;
     translate: 0 -50%;
-    padding: 0.3rem 0.5rem;
-    border-radius: var(--radius-tool);
-    background: var(--color-ink);
-    color: #fff;
+    padding: 0.4rem 0.7rem;
+    border-radius: 999px;
+    background: #f2f2f2;
+    color: #0f1012;
+    box-shadow: 0 6px 18px -6px rgb(0 0 0 / 0.6);
   }
 
   .hero-label[data-side='right']::before {
@@ -312,7 +418,7 @@ const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 8
   @media (max-width: 47.99rem) {
     .hero-label {
       --linea: 1rem;
-      font-size: 0.875rem;
+      font-size: 0.8125rem;
     }
   }
 </style>
@@ -339,6 +445,17 @@ const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 8
       root.classList.remove('escena-3d');
     };
 
+    /** Three.js se pide solo cuando la portada está a la vista. */
+    const heroVisible = () =>
+      new Promise<void>((resolve) => {
+        const observer = new IntersectionObserver(([entry]) => {
+          if (!entry?.isIntersecting) return;
+          observer.disconnect();
+          resolve();
+        });
+        observer.observe(stage);
+      });
+
     /**
      * En celular la escena se arma con el primer toque o scroll: hasta entonces basta la imagen,
      * que es casi idéntica, y así no se gasta batería ni se frena la carga.
@@ -358,8 +475,9 @@ const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 8
 
     const load = async () => {
       try {
-        const { startHero } = await import('../../three/hero');
+        await heroVisible();
         await firstInteraction();
+        const { startHero } = await import('../../three/hero');
         if (!root.classList.contains('escena-3d')) return;
         const started = await startHero({
           track,
@@ -376,7 +494,7 @@ const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 8
       }
     };
 
-    // Three.js se descarga cuando la página ya cargó y el navegador está libre.
+    // Se prepara cuando la página ya cargó y el navegador está libre: el texto y los botones no esperan.
     const schedule = () =>
       'requestIdleCallback' in window ? requestIdleCallback(load, { timeout: 2000 }) : setTimeout(load, 300);
     if (document.readyState === 'complete') schedule();

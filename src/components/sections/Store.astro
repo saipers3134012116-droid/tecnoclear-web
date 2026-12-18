@@ -1,57 +1,123 @@
 ---
 import { site, storeCategories, storeFeature } from '../../data/site';
 import { whatsappUrl } from '../../lib/links';
-import ChatIcon from '../ChatIcon.astro';
+import Icon, { type IconName } from '../Icon.astro';
 
-const messageFor = (category: string) =>
-  `Hola, ${site.name}. Quiero consultar disponibilidad en: ${category}.`;
+const messageFor = (category: string) => `Hola, ${site.name}. Quiero consultar disponibilidad en: ${category}.`;
+
+/** Ícono de cada categoría, en el orden de `site.ts`. */
+const icons: IconName[] = ['keyboard', 'phone', 'cable', 'storage'];
 ---
 
-<section id="tienda" aria-labelledby="titulo-tienda" class="border-line border-t py-16 lg:py-24">
+<section id="tienda" aria-labelledby="titulo-tienda" class="border-line bg-band border-y py-20 lg:py-32">
   <div class="shell">
-    <h2 id="titulo-tienda" class="section-title">Tienda</h2>
-    <p class="text-muted mt-4 max-w-[52ch] text-xl">
-      Pregúntanos qué hay disponible. Si no ves lo que buscas, también escríbenos.
-    </p>
+    <header class="max-w-3xl" data-aparece>
+      <h2 id="titulo-tienda" class="kicker">Tienda</h2>
+      <p class="display mt-5">Pregúntanos qué hay <span class="accent">disponible</span>.</p>
+      <p class="text-muted mt-5 max-w-[48ch] text-lg">Si no ves lo que buscas, también escríbenos.</p>
+    </header>
 
-    <div class="mt-12 grid gap-x-14 gap-y-12 lg:grid-cols-[1fr_1.35fr]">
-      <div data-aparece class="border-ink bg-surface rounded-tool flex flex-col items-start border p-6 sm:p-9">
-        <h3 class="text-[clamp(1.75rem,3.2vw,2.5rem)]">{storeFeature.title}</h3>
-        <p class="text-muted mt-4 mb-8">{storeFeature.description}</p>
-        <a
-          href={whatsappUrl(storeFeature.message)}
-          target="_blank"
-          rel="noopener"
-          class="btn btn-primary mt-auto"
-        >
-          <ChatIcon />
+    <div class="catalog mt-14 lg:mt-20" data-aparece-grupo>
+      <article class="card feature">
+        <div class="flex gap-3">
+          <span class="icon-plate"><Icon name="laptop" /></span>
+          <span class="icon-plate"><Icon name="swap" /></span>
+        </div>
+        <h3 class="mt-auto pt-16 text-[clamp(1.875rem,3.4vw,2.75rem)]">{storeFeature.title}</h3>
+        <p class="text-muted mt-4 max-w-[44ch]">{storeFeature.description}</p>
+        <a href={whatsappUrl(storeFeature.message)} target="_blank" rel="noopener" class="btn btn-primary mt-8 self-start">
+          <Icon name="chat" size={20} />
           {storeFeature.action}
         </a>
-      </div>
+      </article>
 
-      <ul class="grid gap-x-10 gap-y-9 sm:grid-cols-2">
-        {
-          storeCategories.map((category) => (
-            <li data-aparece class="border-line flex flex-col items-start border-t pt-5">
-              <h3 class="text-xl">{category.name}</h3>
-              <ul class="text-muted mt-3 mb-4 text-base">
-                {category.items.map((item) => (
-                  <li>{item}</li>
-                ))}
-              </ul>
-              <a
-                href={whatsappUrl(messageFor(category.name))}
-                target="_blank"
-                rel="noopener"
-                class="btn btn-secondary mt-auto text-base"
-                aria-label={`Consultar disponibilidad de ${category.name}`}
-              >
-                Consultar disponibilidad
-              </a>
-            </li>
-          ))
-        }
-      </ul>
+      {
+        storeCategories.map((category, i) => (
+          <article class="card category" data-tilt>
+            <span class="icon-plate">
+              <Icon name={icons[i] ?? 'plug'} />
+            </span>
+            <h3 class="mt-6 text-xl tracking-tight">{category.name}</h3>
+            <ul class="chips" aria-label={`Productos de ${category.name}`}>
+              {category.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+            <a
+              href={whatsappUrl(messageFor(category.name))}
+              target="_blank"
+              rel="noopener"
+              class="btn btn-secondary btn-small mt-auto self-start"
+              aria-label={`Consultar disponibilidad de ${category.name}`}
+            >
+              Consultar disponibilidad
+            </a>
+          </article>
+        ))
+      }
     </div>
   </div>
 </section>
+
+<style>
+  .catalog {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .feature {
+    display: flex;
+    flex-direction: column;
+    padding: 2rem;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 100% 0%, rgb(224 16 32 / 0.22), transparent 55%),
+      linear-gradient(180deg, rgb(255 255 255 / 0.03), transparent 40%),
+      var(--color-surface);
+  }
+
+  .category {
+    display: flex;
+    flex-direction: column;
+    padding: 1.625rem;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-block: 1rem 1.75rem;
+  }
+
+  .chips li {
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.03);
+    color: var(--color-muted);
+    font-size: 0.875rem;
+  }
+
+  @media (min-width: 40rem) {
+    .catalog {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .feature {
+      grid-column: 1 / -1;
+      padding: 2.5rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .catalog {
+      grid-template-columns: 1.3fr 1fr 1fr;
+    }
+
+    .feature {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      padding: 3rem;
+    }
+  }
+</style>
