@@ -46,8 +46,23 @@ const openTall = await getImage({ src: openTallImage, format: 'webp', quality: 8
     var saveData = nav.connection && nav.connection.saveData;
     var weak = (nav.deviceMemory && nav.deviceMemory < 4) || (nav.hardwareConcurrency && nav.hardwareConcurrency < 4);
     if (motion && !saveData) root.classList.add('movimiento');
-    if (window.WebGLRenderingContext && motion && !saveData && !weak && matchMedia('(min-height: 560px)').matches) {
+    if (motion && !saveData && !weak && matchMedia('(min-height: 560px)').matches && fastWebGL()) {
       root.classList.add('escena-3d');
+    }
+
+    // Sin tarjeta gráfica el navegador dibuja el 3D por software y la página se congela.
+    function fastWebGL() {
+      try {
+        var gl = document.createElement('canvas').getContext('webgl', { failIfMajorPerformanceCaveat: true });
+        if (!gl) return false;
+        var info = gl.getExtension('WEBGL_debug_renderer_info');
+        var gpu = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+        var lose = gl.getExtension('WEBGL_lose_context');
+        if (lose) lose.loseContext();
+        return !/swiftshader|llvmpipe|software|basic render/i.test(gpu);
+      } catch (error) {
+        return false;
+      }
     }
   })();
 </script>
