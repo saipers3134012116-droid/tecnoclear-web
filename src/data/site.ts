@@ -31,8 +31,7 @@ export interface StoreCategory {
 }
 
 export const site = {
-  /** PROVISIONAL: cámbialo por el dominio definitivo antes de publicar. */
-  domain: 'https://tecnoclear.example',
+  domain: 'https://tecnoclear.com',
   name: 'TecnoClear',
   title: 'TecnoClear | Reparación y venta de computadores en Bogotá',
   description:
@@ -40,7 +39,7 @@ export const site = {
   headline: 'Reparamos y vendemos computadores en Bogotá',
   intro:
     'También arreglamos impresoras e instalamos programas, redes y cámaras de seguridad, para tu casa o tu negocio.',
-  email: 'tecnoclear1@gmail.com',
+  email: 'edward.gonzalez@tecnoclear.com',
   facebook: 'https://www.facebook.com/Tecnoclear-262568410861027/',
   address: {
     street: 'Carrera 29 # 52G-30 Sur',
@@ -64,15 +63,15 @@ export const site = {
 export const people: [Person, ...Person[]] = [
   {
     name: 'Edward Gonzalez',
-    phones: ['3112882288', '3212934693'],
+    phones: ['3112882288'],
     whatsapp: '3112882288',
-    email: 'tecnoclear1@gmail.com',
+    email: 'edward.gonzalez@tecnoclear.com',
   },
   {
     name: 'Nicolas Figueroa Vasquez',
     phones: ['3106071600'],
     whatsapp: '3106071600',
-    email: 'saipers3134012116@gmail.com',
+    email: 'nicolas.vasquez@tecnoclear.com',
   },
 ];
 
@@ -92,24 +91,27 @@ export const serviceGroups: ServiceGroup[] = [
       {
         name: 'Reparación y mantenimiento de computadores',
         description:
-          'Si tu equipo está lento, falla o necesita una revisión, tráelo y buscamos la causa.',
+          'Si tu equipo está lento, no enciende, se calienta o se reinicia solo, lo revisamos, buscamos la causa y cambiamos las piezas que fallen: disco, memoria RAM, pantalla, teclado o batería.',
       },
       {
         name: 'Limpieza de equipos',
-        description: 'Limpiamos tu computador por dentro y por fuera.',
+        description:
+          'Limpiamos tu computador por dentro y por fuera: quitamos el polvo de ventiladores y disipadores, y cambiamos la pasta térmica para que no se caliente.',
       },
       {
         name: 'Ensamble de equipos',
-        description: 'Armamos tu computador pieza por pieza, según el uso que le vas a dar.',
+        description:
+          'Armamos tu computador pieza por pieza según el uso que le vas a dar: oficina, estudio, diseño o juegos. Te ayudamos a elegir las piezas y lo entregamos listo para usar.',
       },
       {
         name: 'Reparación de impresoras',
-        description: 'Cuéntanos qué le pasa a tu impresora y la revisamos.',
+        description:
+          'Revisamos impresoras que no imprimen, atascan el papel o manchan las hojas. También hacemos limpieza de cabezales y la configuramos en tu computador o en la red.',
       },
       {
         name: 'Respaldo de información',
         description:
-          'Copiamos tus archivos para que no los pierdas. Si no tienes dónde guardarlos, puedes comprarnos el medio de almacenamiento.',
+          'Copiamos tus fotos, documentos y archivos para que no los pierdas, también antes de formatear o cambiar de equipo. Si no tienes dónde guardarlos, puedes comprarnos el medio de almacenamiento.',
       },
     ],
   },
@@ -120,12 +122,12 @@ export const serviceGroups: ServiceGroup[] = [
       {
         name: 'Instalación de programas',
         description:
-          'Instalamos Adobe, Microsoft Office y otros programas con tu licencia. Si no la tienes, te asesoramos para adquirirla.',
+          'Instalamos y actualizamos Windows, Microsoft Office, Adobe, antivirus y otros programas con tu licencia. Si no la tienes, te asesoramos para adquirirla.',
       },
       {
         name: 'Soporte presencial y remoto',
         description:
-          'Te atendemos en persona y, si ya eres cliente, también podemos ayudarte a distancia.',
+          'Te atendemos en persona y, si ya eres cliente, también te ayudamos a distancia: configuramos programas, correo o impresoras y resolvemos fallas sin que tengas que moverte.',
       },
     ],
   },
@@ -135,15 +137,18 @@ export const serviceGroups: ServiceGroup[] = [
     services: [
       {
         name: 'Cableado estructurado',
-        description: 'Instalamos puntos de red y canaletas, y organizamos el cableado que ya tienes.',
+        description:
+          'Instalamos puntos de red con cable UTP, ponchamos conectores RJ45, montamos jacks, canaletas y patch panel, marcamos cada punto y probamos que todo conecte. También organizamos el cableado que ya tienes.',
       },
       {
         name: 'Diseño e instalación de redes',
-        description: 'Planeamos e instalamos la red de tu casa o tu negocio.',
+        description:
+          'Planeamos e instalamos la red de tu casa o tu negocio: configuramos routers, switches y repetidores para que el WiFi llegue a todos los espacios.',
       },
       {
         name: 'Cámaras de seguridad en interiores',
-        description: 'Instalamos cámaras dentro de tu casa, local u oficina.',
+        description:
+          'Instalamos cámaras dentro de tu casa, local u oficina, las conectamos al grabador y las dejamos listas para que las veas desde tu celular.',
       },
     ],
   },
@@ -153,7 +158,8 @@ export const serviceGroups: ServiceGroup[] = [
     services: [
       {
         name: 'Mantenimiento y revisión de servidores',
-        description: 'Hacemos mantenimiento preventivo y revisamos el estado de tus servidores.',
+        description:
+          'Hacemos mantenimiento preventivo, limpieza física y revisión de discos, temperatura y copias de seguridad de tus servidores.',
       },
     ],
   },
@@ -163,11 +169,13 @@ export const serviceGroups: ServiceGroup[] = [
     services: [
       {
         name: 'Compra y venta de computadores',
-        description: 'Compra tu próximo equipo y entrega el usado como parte de pago.',
+        description:
+          'Compra tu próximo computador de escritorio o portátil y entrega el usado como parte de pago. Te asesoramos según el uso que le vas a dar.',
       },
       {
         name: 'Accesorios para computador y celular',
-        description: 'Encuentra cargadores, audífonos, adaptadores, cable UTP, teclados, mouse y más.',
+        description:
+          'Encuentra cargadores, audífonos alámbricos e inalámbricos, adaptadores HDMI a VGA, cables, cable UTP, teclados, mouse, memorias USB y más.',
       },
     ],
   },
@@ -183,10 +191,58 @@ export const storeFeature = {
 };
 
 export const storeCategories: StoreCategory[] = [
-  { name: 'Accesorios para computador', items: ['Teclados', 'Mouse', 'Cargadores', 'Adaptadores'] },
-  { name: 'Accesorios para celular', items: ['Cargadores', 'Audífonos', 'Adaptadores'] },
-  { name: 'Redes', items: ['Cable UTP'] },
-  { name: 'Almacenamiento', items: ['Medios para respaldar tu información'] },
+  {
+    name: 'Accesorios para computador',
+    items: [
+      'Teclados',
+      'Mouse',
+      'Combos de teclado y mouse',
+      'Cargadores para portátil',
+      'Adaptadores HDMI a VGA',
+      'Adaptadores USB-C',
+      'Cables HDMI y VGA',
+      'Hubs USB',
+      'Diademas con micrófono',
+      'Cámaras web',
+      'Bases refrigerantes',
+    ],
+  },
+  {
+    name: 'Accesorios para celular',
+    items: [
+      'Cargadores',
+      'Cables USB-C, micro USB y Lightning',
+      'Audífonos alámbricos',
+      'Audífonos inalámbricos',
+      'Adaptadores de audio',
+      'Adaptadores OTG',
+      'Baterías portátiles',
+      'Soportes para celular',
+    ],
+  },
+  {
+    name: 'Redes',
+    items: [
+      'Cable UTP',
+      'Conectores RJ45',
+      'Jacks y faceplates',
+      'Patch cords',
+      'Canaletas',
+      'Routers',
+      'Switches',
+      'Repetidores WiFi',
+    ],
+  },
+  {
+    name: 'Almacenamiento',
+    items: [
+      'Memorias USB',
+      'Memorias microSD',
+      'Discos duros externos',
+      'Discos SSD',
+      'Medios para respaldar tu información',
+    ],
+  },
 ];
 
 export const business = {
@@ -197,19 +253,21 @@ export const business = {
   services: [
     {
       name: 'Cableado estructurado',
-      description: 'Puntos de red, canaletas y cables organizados, también si el cableado ya existe.',
+      description:
+        'Puntos de red, canaletas, patch panel y cables marcados y organizados, también si el cableado ya existe.',
     },
     {
       name: 'Redes',
-      description: 'Diseñamos la red según tu espacio y la instalamos.',
+      description: 'Diseñamos la red según tu espacio, la instalamos y configuramos el WiFi para todo el local.',
     },
     {
       name: 'Cámaras de seguridad',
-      description: 'Las instalamos en interiores, para que veas lo que pasa dentro de tu negocio.',
+      description:
+        'Las instalamos en interiores y las dejamos listas para que veas desde tu celular lo que pasa dentro de tu negocio.',
     },
     {
       name: 'Servidores',
-      description: 'Hacemos mantenimiento preventivo y revisamos su estado.',
+      description: 'Hacemos mantenimiento preventivo y revisamos discos, temperatura y copias de seguridad.',
     },
   ] satisfies Service[],
 };
