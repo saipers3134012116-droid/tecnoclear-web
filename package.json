@@ -10,12 +10,13 @@
     "dev": "astro dev",
     "check": "astro check",
     "build": "astro check && astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "test": "npm run build && playwright test"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",
-    "@fontsource-variable/archivo": "5.3.1",
-    "@fontsource-variable/source-sans-3": "5.3.2",
+    "@fontsource-variable/manrope": "5.3.2",
+    "@fontsource-variable/space-grotesk": "5.3.1",
     "@tailwindcss/vite": "4.3.5",
     "astro": "7.5.1",
     "gsap": "3.15.1",
@@ -24,6 +25,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "@playwright/test": "1.66.1",
     "@types/three": "0.187.0",
     "typescript": "6.0.3"
   }

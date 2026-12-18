@@ -2,70 +2,158 @@
 import { people, site } from '../../data/site';
 import { formatPhone, mapsUrl, telUrl, whatsappUrl } from '../../lib/links';
 import ContactForm from '../ContactForm.astro';
+import Icon from '../Icon.astro';
 
 const { address, hours } = site;
+const initials = (name: string) =>
+  name
+    .split(' ')
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join('');
 ---
 
-<section id="contacto" aria-labelledby="titulo-contacto" class="border-line border-t py-16 lg:py-24">
-  <div class="shell grid gap-x-16 gap-y-14 lg:grid-cols-2">
-    <div>
-      <h2 id="titulo-contacto" class="section-title">Contacto</h2>
+<section id="contacto" aria-labelledby="titulo-contacto" class="border-line bg-band border-t py-20 lg:py-32">
+  <div class="shell">
+    <header class="max-w-3xl" data-aparece>
+      <h2 id="titulo-contacto" class="kicker">Contacto</h2>
+      <p id="titulo-formulario" class="display mt-5">Cuéntanos qué <span class="accent">necesitas</span>.</p>
+    </header>
 
-      <ul class="mt-10">
+    <div class="mt-14 grid gap-6 lg:mt-20 lg:grid-cols-[1fr_1.05fr] lg:gap-8">
+      <div class="grid content-start gap-4" data-aparece-grupo>
         {
-          people.map((person) => (
-            <li data-aparece class="border-line border-t py-7">
-              <h3 class="text-2xl">{person.name}</h3>
-              <p class="mt-2 flex flex-wrap gap-x-5 gap-y-1">
+          people.map((person, i) => (
+            <article class="card person">
+              <div class="flex items-center gap-4">
+                <span class="avatar" aria-hidden="true">{initials(person.name)}</span>
+                <div class="min-w-0">
+                  <h3 class="text-xl tracking-tight">{person.name}</h3>
+                  {i === 0 && <p class="text-muted text-[0.9375rem]">Contacto principal</p>}
+                </div>
+              </div>
+              <ul class="details">
                 {person.phones.map((phone) => (
-                  <a href={telUrl(phone)} class="text-link py-1">
-                    {formatPhone(phone)}
-                  </a>
+                  <li>
+                    <Icon name="call" size={18} />
+                    <a href={telUrl(phone)} class="text-link">
+                      {formatPhone(phone)}
+                    </a>
+                  </li>
                 ))}
-              </p>
-              <p class="text-muted text-base wrap-anywhere">{person.email}</p>
-              <div class="mt-4 flex flex-wrap gap-3 text-base">
-                <a href={telUrl(person.phones[0] ?? person.whatsapp)} class="btn btn-secondary" aria-label={`Llamar a ${person.name}`}>
-                  Llamar
-                </a>
+                <li>
+                  <Icon name="mail" size={18} />
+                  <a href={`mailto:${person.email}`} class="text-link wrap-anywhere">
+                    {person.email}
+                  </a>
+                </li>
+              </ul>
+              <div class="flex flex-wrap gap-2.5">
                 <a
                   href={whatsappUrl(`Hola, ${person.name.split(' ')[0]}. Te escribo desde la página de ${site.name}.`, person.whatsapp)}
                   target="_blank"
                   rel="noopener"
-                  class="btn btn-secondary"
+                  class="btn btn-primary btn-small"
                   aria-label={`Escribir por WhatsApp a ${person.name}`}
                 >
+                  <Icon name="chat" size={18} />
                   WhatsApp
                 </a>
-                <a href={`mailto:${person.email}`} class="btn btn-secondary" aria-label={`Enviar un correo a ${person.name}`}>
+                <a href={telUrl(person.phones[0] ?? person.whatsapp)} class="btn btn-secondary btn-small" aria-label={`Llamar a ${person.name}`}>
+                  <Icon name="call" size={18} />
+                  Llamar
+                </a>
+                <a href={`mailto:${person.email}`} class="btn btn-secondary btn-small" aria-label={`Enviar un correo a ${person.name}`}>
+                  <Icon name="mail" size={18} />
                   Correo
                 </a>
               </div>
-            </li>
+            </article>
           ))
         }
-      </ul>
 
-      <div class="border-line grid gap-8 border-t pt-7 sm:grid-cols-2">
-        <div>
-          <h3 class="text-xl">Visítanos</h3>
-          <address class="mt-3 not-italic">
-            {address.street}<br />
-            Barrio {address.neighborhood}<br />
-            {address.city}, {address.country}
-          </address>
-          <a href={mapsUrl} target="_blank" rel="noopener" class="btn btn-secondary mt-4 text-base">
-            Ver en Google Maps
-          </a>
-        </div>
-        <div>
-          <h3 class="text-xl">Horario</h3>
-          <p class="mt-3">{hours.days}<br />{hours.time}</p>
-          <p class="text-muted">{hours.closed}</p>
-        </div>
+        <article class="card visit">
+          <div>
+            <div class="flex items-center gap-3">
+              <span class="icon-plate"><Icon name="pin" /></span>
+              <h3 class="text-xl">Visítanos</h3>
+            </div>
+            <address class="text-muted mt-4 not-italic">
+              {address.street}<br />
+              Barrio {address.neighborhood}<br />
+              {address.city}, {address.country}
+            </address>
+            <a href={mapsUrl} target="_blank" rel="noopener" class="btn btn-secondary btn-small mt-5">
+              Ver en Google Maps
+              <Icon name="arrow" size={16} />
+            </a>
+          </div>
+          <div>
+            <div class="flex items-center gap-3">
+              <span class="icon-plate"><Icon name="clock" /></span>
+              <h3 class="text-xl">Horario</h3>
+            </div>
+            <p class="text-muted mt-4">
+              {hours.days}<br />
+              {hours.time}<br />
+              {hours.closed}
+            </p>
+          </div>
+        </article>
       </div>
-    </div>
 
-    <ContactForm />
+      <ContactForm />
+    </div>
   </div>
 </section>
+
+<style>
+  .person {
+    display: grid;
+    gap: 1.25rem;
+    padding: 1.75rem;
+  }
+
+  .avatar {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 999px;
+    background: linear-gradient(145deg, #ff3d4c, #a80a17);
+    color: #fff;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+  }
+
+  .details {
+    display: grid;
+    gap: 0.5rem;
+    font-size: 1rem;
+  }
+
+  .details li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .details :global(svg) {
+    color: var(--color-muted);
+  }
+
+  .visit {
+    display: grid;
+    gap: 2rem;
+    padding: 1.75rem;
+  }
+
+  @media (min-width: 40rem) {
+    .visit {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

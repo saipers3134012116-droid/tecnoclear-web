@@ -1,0 +1,64 @@
+---
+import { serviceGroups, site } from '../../data/site';
+import Icon, { type IconName } from '../Icon.astro';
+
+/** Todo sale de `site.ts`: no hay cifras inventadas. */
+const serviceCount = serviceGroups.reduce((total, group) => total + group.services.length, 0);
+const items: { icon: IconName; value: string; count?: number; label: string }[] = [
+  { icon: 'wrench', value: String(serviceCount), count: serviceCount, label: `servicios en ${serviceGroups.length} categorías` },
+  { icon: 'headset', value: 'Presencial y remota', label: 'atención para personas y empresas' },
+  { icon: 'clock', value: site.hours.days, label: site.hours.time },
+  { icon: 'pin', value: site.address.city, label: `barrio ${site.address.neighborhood}` },
+];
+---
+
+<section id="confianza" aria-label="Por qué TecnoClear" class="trust border-line bg-band border-y">
+  <ul class="shell grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4" data-aparece-grupo>
+    {
+      items.map((item) => (
+        <li class="flex items-center gap-4 py-6 lg:py-8">
+          <span class="icon-plate">
+            <Icon name={item.icon} />
+          </span>
+          <p class="leading-tight">
+            <span class="font-display block text-xl font-semibold tracking-tight text-ink">
+              {item.count ? (
+                <span class="tabular-nums" data-contar={item.count}>
+                  {item.value}
+                </span>
+              ) : (
+                item.value
+              )}
+            </span>
+            <span class="text-muted mt-1 block text-[0.9375rem]">{item.label}</span>
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  @media (min-width: 64rem) {
+    li + li {
+      padding-left: 2rem;
+      border-left: 1px solid var(--color-line);
+    }
+  }
+
+  @media (max-width: 63.99rem) {
+    li {
+      border-top: 1px solid var(--color-line);
+    }
+
+    li:first-child {
+      border-top: 0;
+    }
+  }
+
+  @media (min-width: 40rem) and (max-width: 63.99rem) {
+    li:nth-child(2) {
+      border-top: 0;
+    }
+  }
+</style>

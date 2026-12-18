@@ -55,7 +55,7 @@ export interface Computer {
   parts: Record<PartName, Part>;
   /** Aspas del ventilador, para girarlas. */
   blades: Group;
-  /** Capa blanca de la pantalla: cubre todo cuando la cámara entra en el monitor. */
+  /** Capa del color de la página: la pantalla se apaga cuando la cámara entra en el monitor. */
   flash: Mesh<PlaneGeometry, MeshBasicMaterial>;
 }
 
@@ -483,7 +483,7 @@ export async function createComputer(simple: boolean): Promise<Computer> {
   const root = new Group();
   const flash = new Mesh(
     new PlaneGeometry(DISPLAY.w + 0.1, DISPLAY.h + 0.1),
-    new MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, toneMapped: false }),
+    new MeshBasicMaterial({ color: '#0f1012', transparent: true, opacity: 0, toneMapped: false }),
   );
   flash.position.z = 0.07;
 
@@ -578,9 +578,9 @@ export function createShadow(): Mesh<PlaneGeometry, MeshBasicMaterial> {
   canvas.width = canvas.height = 128;
   const c = canvas.getContext('2d')!;
   const gradient = c.createRadialGradient(64, 64, 4, 64, 64, 64);
-  gradient.addColorStop(0, 'rgba(27,30,34,0.42)');
-  gradient.addColorStop(0.5, 'rgba(27,30,34,0.16)');
-  gradient.addColorStop(1, 'rgba(27,30,34,0)');
+  gradient.addColorStop(0, 'rgba(0,0,0,0.75)');
+  gradient.addColorStop(0.5, 'rgba(0,0,0,0.3)');
+  gradient.addColorStop(1, 'rgba(0,0,0,0)');
   c.fillStyle = gradient;
   c.fillRect(0, 0, 128, 128);
   const shadow = new Mesh(

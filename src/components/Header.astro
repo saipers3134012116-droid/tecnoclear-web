@@ -3,17 +3,18 @@ import { Image } from 'astro:assets';
 import logo from '../assets/logo.png';
 import { navigation, site } from '../data/site';
 import { quoteUrl } from '../lib/links';
-import ChatIcon from './ChatIcon.astro';
+import Icon from './Icon.astro';
 ---
 
-<header class="border-line bg-surface sticky top-0 z-40 border-b">
-  <div class="shell flex h-18 items-center justify-between gap-6">
-    <a href="/" class="shrink-0" aria-label={`${site.name}, ir al inicio`}>
-      <Image src={logo} alt="" height={60} densities={[1, 2, 3]} loading="eager" class="h-15 w-auto" />
+<header class="site-header sticky top-0 z-40">
+  <div class="shell flex h-18 items-center justify-between gap-4">
+    {/* El logo tiene partes negras: va sobre una placa clara para que se vea completo sobre el fondo oscuro. */}
+    <a href="/" class="logo-plate shrink-0" aria-label={`${site.name}, ir al inicio`}>
+      <Image src={logo} alt="" height={48} densities={[1, 2, 3]} loading="eager" class="h-12 w-auto" />
     </a>
 
     <nav aria-label="Principal" class="hidden lg:block">
-      <ul class="flex items-center gap-7 text-base font-medium">
+      <ul class="flex items-center gap-1 text-[0.9375rem] font-medium">
         {
           navigation.map((item) => (
             <li>
@@ -26,44 +27,32 @@ import ChatIcon from './ChatIcon.astro';
       </ul>
     </nav>
 
-    <div class="flex items-center gap-3">
-      <a href={quoteUrl} target="_blank" rel="noopener" class="btn btn-primary hidden text-base sm:inline-flex">
-        <ChatIcon />
-        Cotizar por WhatsApp
+    <div class="flex items-center gap-2.5">
+      {/* El botón de WhatsApp queda siempre a la vista, también en celular. */}
+      <a href={quoteUrl} target="_blank" rel="noopener" class="btn btn-primary btn-small" data-whatsapp>
+        <Icon name="chat" size={18} />
+        <span class="sm:hidden">WhatsApp</span>
+        <span class="hidden sm:inline">Cotizar por WhatsApp</span>
       </a>
 
       {/* <details> abre y cierra incluso sin JavaScript. */}
       <details id="menu" class="group lg:hidden">
-        <summary
-          class="rounded-tool border-ink flex h-12 cursor-pointer list-none items-center gap-2.5 border px-4 text-base font-semibold [&::-webkit-details-marker]:hidden"
-        >
-          <span class="grid w-4 gap-1" aria-hidden="true">
-            <span class="h-0.5 bg-current"></span>
-            <span class="h-0.5 bg-current"></span>
-            <span class="h-0.5 bg-current group-open:bg-brand"></span>
-          </span>
+        <summary class="btn btn-secondary btn-small list-none [&::-webkit-details-marker]:hidden">
+          <span class="burger" aria-hidden="true"><span></span><span></span></span>
           Menú
         </summary>
-        <nav
-          aria-label="Menú"
-          class="border-line bg-surface absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-y"
-        >
-          <ul class="shell divide-line divide-y py-2">
+        <nav aria-label="Menú" class="menu-panel">
+          <ul class="shell py-3">
             {
-              navigation.map((item) => (
-                <li>
-                  <a href={`/#${item.id}`} class="hover:text-brand-deep block py-3.5 font-medium">
+              navigation.map((item, i) => (
+                <li style={`--i: ${i}`}>
+                  <a href={`/#${item.id}`} class="menu-link">
                     {item.label}
+                    <Icon name="arrow" size={18} />
                   </a>
                 </li>
               ))
             }
-            <li class="py-4 sm:hidden">
-              <a href={quoteUrl} target="_blank" rel="noopener" class="btn btn-primary w-full">
-                <ChatIcon />
-                Cotizar por WhatsApp
-              </a>
-            </li>
           </ul>
         </nav>
       </details>
@@ -72,19 +61,135 @@ import ChatIcon from './ChatIcon.astro';
 </header>
 
 <style>
-  .nav-link {
+  .site-header {
+    border-bottom: 1px solid rgb(255 255 255 / 0.07);
+    background: rgb(15 16 18 / 0.92);
+  }
+
+  .logo-plate {
     display: block;
-    padding-block: 0.5rem;
-    border-bottom: 2px solid transparent;
+    padding: 0.25rem 0.5rem;
+    border-radius: 10px;
+    background: #f2f2f2;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.6),
+      0 4px 16px -6px rgb(0 0 0 / 0.6);
+    transition: transform 160ms var(--ease-out);
+  }
+
+  .logo-plate:active {
+    transform: scale(0.97);
+  }
+
+  .nav-link {
+    position: relative;
+    display: block;
+    padding: 0.5rem 0.875rem;
+    border-radius: 999px;
+    color: var(--color-muted);
+    transition:
+      color 200ms ease,
+      background-color 200ms ease;
   }
 
   .nav-link:hover {
-    border-color: var(--color-ink);
+    color: var(--color-ink);
+    background: rgb(255 255 255 / 0.05);
   }
 
   .nav-link[aria-current] {
+    color: var(--color-ink);
+  }
+
+  /* Subrayado rojo de la sección a la vista. */
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    inset: auto 0.875rem 0.2rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-brand);
+    transform: scaleX(0);
+    transition: transform 240ms var(--ease-out);
+  }
+
+  .nav-link[aria-current]::after {
+    transform: scaleX(1);
+  }
+
+  .burger {
+    display: grid;
+    gap: 5px;
+    width: 1rem;
+  }
+
+  .burger span {
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 200ms var(--ease-out);
+  }
+
+  details[open] .burger span:first-child {
+    transform: translateY(3.5px) rotate(45deg);
+  }
+
+  details[open] .burger span:last-child {
+    transform: translateY(-3.5px) rotate(-45deg);
+  }
+
+  .menu-panel {
+    position: absolute;
+    inset: 100% 0 auto;
+    max-height: calc(100dvh - 4.5rem);
+    overflow-y: auto;
+    border-bottom: 1px solid var(--color-line);
+    background: var(--color-surface);
+    box-shadow: 0 24px 48px -16px rgb(0 0 0 / 0.7);
+    transform-origin: top;
+  }
+
+  details[open] .menu-panel {
+    animation: menu-in 240ms var(--ease-out);
+  }
+
+  details[open] .menu-panel li {
+    animation: item-in 260ms var(--ease-out) backwards;
+    animation-delay: calc(var(--i) * 35ms + 40ms);
+  }
+
+  .menu-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--color-line);
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .menu-panel li:last-child .menu-link {
+    border-bottom: 0;
+  }
+
+  .menu-link :global(svg) {
     color: var(--color-brand-deep);
-    border-color: var(--color-brand);
+  }
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px) scaleY(0.97);
+    }
+  }
+
+  @keyframes item-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
   }
 </style>
 

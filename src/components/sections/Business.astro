@@ -3,10 +3,18 @@ import { Image } from 'astro:assets';
 import networkImage from '../../assets/negocios-red.png';
 import { business } from '../../data/site';
 import { whatsappUrl } from '../../lib/links';
-import ChatIcon from '../ChatIcon.astro';
+import Icon, { type IconName } from '../Icon.astro';
+
+/** La palabra clave del título va en rojo; el texto sigue saliendo de `site.ts`. */
+const keyword = 'negocio';
+const [before = business.title, after = ''] = business.title.split(keyword);
+const hasKeyword = business.title.includes(keyword);
+
+/** Ícono de cada servicio, en el orden fijo de `site.ts`: cableado, redes, cámaras y servidores. */
+const icons: IconName[] = ['cable', 'network', 'camera', 'server'];
 ---
 
-<section id="negocios" aria-labelledby="titulo-negocios" class="business on-dark bg-dark text-white">
+<section id="negocios" aria-labelledby="titulo-negocios" class="business bg-paper text-ink">
   <div class="scene" id="negocios-escena">
     <Image
       src={networkImage}
@@ -19,21 +27,25 @@ import ChatIcon from '../ChatIcon.astro';
 
   <div class="content shell">
     <div class="intro">
-      <h2 id="titulo-negocios" class="section-title max-w-[14ch]">{business.title}</h2>
-      <p class="mt-5 max-w-[40ch] text-xl text-white/85">{business.intro}</p>
+      <p class="kicker">Para negocios</p>
+      <h2 id="titulo-negocios" class="display mt-5 max-w-[13ch]">
+        {hasKeyword ? (<>{before}<span class="accent">{keyword}</span>{after}</>) : business.title}
+      </h2>
+      <p class="mt-5 max-w-[40ch] text-xl text-ink/85">{business.intro}</p>
       <a href={whatsappUrl(business.message)} target="_blank" rel="noopener" class="btn btn-primary mt-9">
-        <ChatIcon />
+        <Icon name="chat" size={20} />
         {business.action}
       </a>
     </div>
 
     <ul class="steps">
       {
-        business.services.map((service) => (
+        business.services.map((service, i) => (
           <li>
             <div class="step">
-              <h3 class="text-2xl lg:text-[2rem]">{service.name}</h3>
-              <p class="mt-2 max-w-[42ch] text-white/85 lg:mt-4 lg:text-xl">{service.description}</p>
+              <span class="icon-plate"><Icon name={icons[i] ?? 'network'} /></span>
+              <h3 class="mt-5 text-2xl lg:text-[2rem]">{service.name}</h3>
+              <p class="mt-2 max-w-[42ch] text-ink/85 lg:mt-4 lg:text-xl">{service.description}</p>
             </div>
           </li>
         ))
@@ -97,8 +109,10 @@ import ChatIcon from '../ChatIcon.astro';
   }
 
   .step {
-    padding-left: 1.25rem;
-    border-left: 3px solid var(--color-brand);
+    padding: 1.5rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
   }
 
   @media (min-width: 48rem) {
@@ -128,7 +142,7 @@ import ChatIcon from '../ChatIcon.astro';
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, rgb(20 22 25 / 0.95) 22%, rgb(20 22 25 / 0) 62%);
+    background: linear-gradient(to top, rgb(15 16 18 / 0.95) 22%, rgb(15 16 18 / 0) 62%);
   }
 
   :global(.escena-3d) .content {
@@ -152,15 +166,14 @@ import ChatIcon from '../ChatIcon.astro';
   }
 
   :global(.escena-3d) .step {
-    margin-left: -0.5rem;
-    padding-block: 1rem;
-    padding-right: 1rem;
-    background: rgb(20 22 25 / 0.82);
+    max-width: 30rem;
+    background: rgb(28 31 36 / 0.9);
+    box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.8);
   }
 
   @media (min-width: 64rem) {
     :global(.escena-3d) .scene::after {
-      background: linear-gradient(to right, rgb(20 22 25 / 0.94) 12%, rgb(20 22 25 / 0.55) 36%, rgb(20 22 25 / 0) 56%);
+      background: linear-gradient(to right, rgb(15 16 18 / 0.94) 12%, rgb(15 16 18 / 0.55) 36%, rgb(15 16 18 / 0) 56%);
     }
 
     :global(.escena-3d) .intro,
@@ -175,9 +188,7 @@ import ChatIcon from '../ChatIcon.astro';
     }
 
     :global(.escena-3d) .step {
-      margin-left: 0;
-      padding: 0.25rem 0 0.25rem 1.5rem;
-      background: none;
+      padding: 2rem;
     }
   }
 </style>

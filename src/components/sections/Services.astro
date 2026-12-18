@@ -1,45 +1,58 @@
 ---
 import { serviceGroups, site } from '../../data/site';
 import { whatsappUrl } from '../../lib/links';
+import Icon, { type IconName } from '../Icon.astro';
 
-const messageFor = (service: string) =>
-  `Hola, ${site.name}. Quiero cotizar este servicio: ${service}.`;
+const messageFor = (service: string) => `Hola, ${site.name}. Quiero cotizar este servicio: ${service}.`;
+
+/** Ícono de cada servicio, en el mismo orden de `site.ts`. Si se agrega uno, usa el de su grupo. */
+const icons: Record<string, { group: IconName; services: IconName[] }> = {
+  computadores: { group: 'monitor', services: ['wrench', 'sparkle', 'chip', 'printer', 'backup'] },
+  software: { group: 'install', services: ['install', 'headset'] },
+  redes: { group: 'network', services: ['cable', 'network', 'camera'] },
+  servidores: { group: 'server', services: ['server'] },
+  venta: { group: 'laptop', services: ['swap', 'plug'] },
+};
+const iconFor = (groupId: string, index: number): IconName =>
+  icons[groupId]?.services[index] ?? icons[groupId]?.group ?? 'wrench';
 ---
 
-<section id="servicios" aria-labelledby="titulo-servicios" class="border-line bg-surface border-t py-16 lg:py-24">
+<section id="servicios" aria-labelledby="titulo-servicios" class="bg-paper py-20 lg:py-32">
   <div class="shell">
-    <h2 id="titulo-servicios" class="section-title">Servicios</h2>
-    <p class="text-muted mt-4 max-w-[52ch] text-xl">
-      Elige el que necesitas y escríbenos por WhatsApp. El mensaje ya lleva el nombre del servicio.
-    </p>
+    <header class="max-w-3xl" data-aparece>
+      <h2 id="titulo-servicios" class="kicker">Servicios</h2>
+      <p class="display mt-5">Elige el que <span class="accent">necesitas</span> y escríbenos por WhatsApp.</p>
+      <p class="text-muted mt-5 max-w-[48ch] text-lg">El mensaje ya lleva el nombre del servicio.</p>
+    </header>
 
-    <div class="mt-12 lg:mt-16">
+    <div class="mt-14 space-y-16 lg:mt-20 lg:space-y-20">
       {
         serviceGroups.map((group) => (
-          <div data-aparece class="border-ink grid border-t-2 pb-12 last:pb-0 lg:grid-cols-[17rem_1fr] lg:gap-12 lg:pb-16 lg:last:pb-0">
-            <h3 class="py-5 text-2xl lg:sticky lg:top-22 lg:self-start">{group.name}</h3>
-            <ul class="divide-line border-line divide-y border-t lg:border-t-0">
-              {group.services.map((service) => (
-                <li class="group relative grid gap-x-8 gap-y-1.5 py-5 md:grid-cols-[1fr_1.25fr_auto]">
-                  <h4 class="text-lg leading-snug font-semibold">
-                    <a
-                      href={whatsappUrl(messageFor(service.name))}
-                      target="_blank"
-                      rel="noopener"
-                      class="group-hover:text-brand-deep after:absolute after:inset-0"
-                    >
+          <div class="group-row" id={`servicios-${group.id}`}>
+            <div class="group-head" data-aparece>
+              <span class="icon-plate">
+                <Icon name={icons[group.id]?.group ?? 'wrench'} />
+              </span>
+              <h3 class="text-2xl">{group.name}</h3>
+              <p class="text-muted text-[0.9375rem]">
+                {group.services.length} {group.services.length === 1 ? 'servicio' : 'servicios'}
+              </p>
+            </div>
+            <ul class="cards" data-aparece-grupo>
+              {group.services.map((service, i) => (
+                <li class="card service" data-tilt>
+                  <span class="icon-plate">
+                    <Icon name={iconFor(group.id, i)} />
+                  </span>
+                  <h4 class="mt-6 text-xl leading-snug font-semibold tracking-tight">
+                    <a href={whatsappUrl(messageFor(service.name))} target="_blank" rel="noopener" class="stretched">
                       {service.name}
                     </a>
                   </h4>
-                  <p class="text-muted text-base">{service.description}</p>
-                  <span
-                    aria-hidden="true"
-                    class="text-brand-deep flex items-center gap-1.5 self-start text-base font-semibold md:pt-0.5"
-                  >
+                  <p class="text-muted mt-2.5 text-[0.9375rem] leading-relaxed">{service.description}</p>
+                  <span aria-hidden="true" class="quote">
                     Cotizar
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" class="transition-transform group-hover:translate-x-1">
-                      <path d="M2 8h11M9 4l4 4-4 4" />
-                    </svg>
+                    <Icon name="arrow" size={16} />
                   </span>
                 </li>
               ))}
@@ -50,3 +63,106 @@ const messageFor = (service: string) =>
     </div>
   </div>
 </section>
+
+<style>
+  .group-row {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+  }
+
+  .group-head p {
+    width: 100%;
+  }
+
+  .cards {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .service {
+    display: flex;
+    flex-direction: column;
+    padding: 1.625rem;
+  }
+
+  /* Toda la tarjeta es el enlace, sin anidar elementos interactivos. */
+  .stretched::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .stretched:focus-visible {
+    outline: none;
+  }
+
+  .stretched:focus-visible::after {
+    outline: 2px solid var(--color-brand-deep);
+    outline-offset: 3px;
+  }
+
+  .quote {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: auto;
+    padding-top: 1.5rem;
+    color: var(--color-brand-deep);
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .quote :global(svg) {
+    transition: transform 200ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .service:hover {
+      border-color: rgb(255 77 90 / 0.4);
+    }
+
+    .service:hover .quote :global(svg) {
+      transform: translateX(3px);
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .group-row {
+      grid-template-columns: 17rem minmax(0, 1fr);
+      gap: 3rem;
+    }
+
+    .group-head {
+      position: sticky;
+      top: 6.5rem;
+      align-self: start;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .group-head h3 {
+      font-size: 1.75rem;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

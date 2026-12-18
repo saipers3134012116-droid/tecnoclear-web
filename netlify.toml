@@ -1,0 +1,9 @@
+# Netlify construye el sitio y corre las pruebas de Playwright antes de publicar.
+# Si una prueba falla, el despliegue se detiene y queda publicada la versión anterior.
+[build]
+  command = "npx playwright install chromium && npm run test"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  PLAYWRIGHT_BROWSERS_PATH = "0"
