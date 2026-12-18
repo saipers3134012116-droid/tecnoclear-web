@@ -1,9 +1,9 @@
 import { existsSync } from 'node:fs';
 import { defineConfig, devices } from '@playwright/test';
 
-// En este computador se usa el Chrome instalado; en Netlify, el Chromium que descarga Playwright.
+// Si este computador tiene Chrome instalado se usa ese; si no, el Chromium que descarga Playwright.
 const localChrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const executablePath = !process.env.NETLIFY && existsSync(localChrome) ? localChrome : undefined;
+const executablePath = existsSync(localChrome) ? localChrome : undefined;
 
 const PORT = 4322;
 
